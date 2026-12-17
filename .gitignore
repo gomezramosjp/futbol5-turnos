@@ -1,0 +1,9 @@
+# Entorno virtual
+venv/
+
+# Archivos que genera Python
+__pycache__/
+*.pyc
+
+# Secretos
+.env
