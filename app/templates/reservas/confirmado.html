@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block titulo %}Reserva confirmada{% endblock %}
+{% block contenido %}
+<h1>¡Turno reservado!</h1>
+<p>Tu código de reserva es: <strong>{{ turno.codigo_reserva }}</strong></p>
+<p>Guardalo, lo vas a necesitar para cancelar.</p>
+<p>{{ cancha.nombre }}, {{ turno.fecha.strftime("%d/%m/%Y") }} a las {{ turno.hora_inicio.strftime("%H:%M") }}</p>
+<p>Para confirmarlo, pagá la seña de ${{ turno.monto_sena }}.</p>
+{% endblock %}

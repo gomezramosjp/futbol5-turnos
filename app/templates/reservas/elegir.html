@@ -21,7 +21,9 @@
 {% if horas is not none %}
   {% if horas %}
     <ul>
-      {% for h in horas %}<li>{{ h.strftime("%H:%M") }}</li>{% endfor %}
+      {% for h in horas %}
+        <li><a href="{{ url_for('reservas.nuevo', cancha_id=cancha_id, fecha=fecha, hora=h.strftime('%H:%M')) }}">{{ h.strftime("%H:%M") }}</a></li>
+    {% endfor %} 
     </ul>
   {% else %}
     <p>No hay horarios libres ese día.</p>
