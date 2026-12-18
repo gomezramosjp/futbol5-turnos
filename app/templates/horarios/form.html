@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block titulo %}Horario del {{ nombre }} - Fútbol 5{% endblock %}
+{% block contenido %}
+  <h1>Horario del {{ nombre }}</h1>
+  <form method="post">
+    <label>Abre a las
+      <input type="number" name="hora_apertura" required min="0" max="23" value="{{ request.form.get('hora_apertura', horario.hora_apertura if horario else '') }}" />
+    </label><br>
+    <label>Cierra a las
+      <input type="number" name="hora_cierre" required min="1" max="24" value="{{ request.form.get('hora_cierre', horario.hora_cierre if horario else '') }}" />
+    </label><br>
+    <button type="submit">Guardar</button>
+  </form>
+  <a href="{{ url_for('horarios.listar') }}">Volver</a>
+{% endblock %}

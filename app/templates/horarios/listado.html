@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block titulo %}Horarios - Fútbol 5{% endblock %}
+{% block contenido %}
+  <h1>Horarios de atención</h1>
+  <table>
+    <tr><th>Día</th><th>Horario</th><th></th><th></th></tr>
+    {% for nombre in dias %}
+    {% set h = por_dia.get(loop.index0) %}
+    <tr>
+      <td>{{ nombre }}</td>
+      <td>{% if h %}{{ h.hora_apertura }} a {{ h.hora_cierre }} hs{% else %}Cerrado{% endif %}</td>
+      <td><a href="{{ url_for('horarios.editar', dia=loop.index0) }}">Editar</a></td>
+      <td>
+        {% if h %}
+        <form method="post" action="{{ url_for('horarios.cerrar', dia=loop.index0) }}">
+          <button type="submit">Cerrar día</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+{% endblock %}

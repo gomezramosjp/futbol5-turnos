@@ -34,8 +34,10 @@ def create_app():
     from app.comandos import crear_admin
     from app.auth import bp as auth_bp
     from app.canchas import bp as canchas_bp
+    from app.horarios import bp as horarios_bp
     app.register_blueprint(auth_bp)
     app.register_blueprint(canchas_bp)
+    app.register_blueprint(horarios_bp)
     login_manager.login_view = "auth.login"
     app.cli.add_command(crear_admin)
 

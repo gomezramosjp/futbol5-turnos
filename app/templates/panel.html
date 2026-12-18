@@ -2,5 +2,6 @@
 {% block titulo %}Panel - Fútbol 5{% endblock %}
 {% block contenido %}
   <h1>Panel del administrador</h1>
-  <a href="{{ url_for('canchas.listar') }}">Canchas</a>
+    <a href="{{ url_for('canchas.listar') }}">Canchas</a>
+    <a href="{{ url_for('horarios.listar') }}">Horarios</a>
 {% endblock %}
