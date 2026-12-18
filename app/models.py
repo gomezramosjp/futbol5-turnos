@@ -47,8 +47,9 @@ class Administrador(UserMixin, db.Model):
     id: Mapped[int] = mapped_column(primary_key=True)
     usuario: Mapped[str] = mapped_column(String(50),unique=True)
     password_hash: Mapped[str] = mapped_column(String(255))
-    table_args__ = (
-        CheckConstraint("usuario <> ''", name="ck_administrador_usuario_no_vacio"))
+    __table_args__ = (
+        CheckConstraint("usuario <> ''", name="ck_administrador_usuario_no_vacio"),
+    )
 @login_manager.user_loader
 def cargar_admin(admin_id):
     return db.session.get(Administrador, int(admin_id))
