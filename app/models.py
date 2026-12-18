@@ -1,6 +1,8 @@
 import enum
+from app import db, login_manager
 from datetime import date, datetime, time
 from decimal import Decimal
+from flask_login import UserMixin
 from typing import Optional
 
 from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, Numeric, SmallInteger, String, func, text
@@ -40,13 +42,16 @@ class HorarioAtencion(db.Model):
         CheckConstraint("dia_semana BETWEEN 0 AND 6", name="ck_horario_dia_valido"),
         )
 
-class Administrador(db.Model):
+class Administrador(UserMixin, db.Model):
     __tablename__ = "administradores"
     id: Mapped[int] = mapped_column(primary_key=True)
     usuario: Mapped[str] = mapped_column(String(50),unique=True)
     password_hash: Mapped[str] = mapped_column(String(255))
     table_args__ = (
         CheckConstraint("usuario <> ''", name="ck_administrador_usuario_no_vacio"))
+@login_manager.user_loader
+def cargar_admin(admin_id):
+    return db.session.get(Administrador, int(admin_id))
 
 class EstadoTurno(enum.Enum):
     PENDIENTE_SENA = "PENDIENTE_SENA"
@@ -89,6 +94,7 @@ class Turno(db.Model):
             name="ck_turno_hora_en_punto",
         ),
     )
+
 
 
 
