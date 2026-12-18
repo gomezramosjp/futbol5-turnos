@@ -4,6 +4,7 @@ from zoneinfo import ZoneInfo
 # Constantes
 ZONA_HORARIA = ZoneInfo("America/Argentina/San_Juan")
 LIMITE_CANCELACION = timedelta(hours=6)
+PLAZO_SENA = timedelta(hours=2)
 
 def ahora_local():
     """Fecha y hora actual en San Juan, sin importar dónde corra el servidor."""

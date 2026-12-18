@@ -1,16 +1,17 @@
 from datetime import time
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 
 from app import db
 from app.models import EstadoTurno, HorarioAtencion, Turno
-from app.tiempo import ahora_local, turno_empezado
+from app.tiempo import ahora_local, turno_empezado, PLAZO_SENA
 
 
 def horas_disponibles(cancha_id, fecha, ahora=None):
     """Horas (time) libres para reservar esa cancha ese día."""
     if ahora is None:
         ahora = ahora_local()
+    cancelar_vencidos(ahora)
 
     horario = db.session.scalar(
         select(HorarioAtencion).where(HorarioAtencion.dia_semana == fecha.weekday())
@@ -33,3 +34,17 @@ def horas_disponibles(cancha_id, fecha, ahora=None):
             continue
         libres.append(hora)
     return libres
+
+def cancelar_vencidos(ahora=None):
+    """Cancela los turnos pendientes de seña que pasaron el plazo."""
+    if ahora is None:
+        ahora = ahora_local()
+    db.session.execute(
+        update(Turno)
+        .where(
+            Turno.estado == EstadoTurno.PENDIENTE_SENA,
+            Turno.creado_en < ahora - PLAZO_SENA,
+        )
+        .values(estado=EstadoTurno.CANCELADO, cancelado_en=ahora)
+    )
+    db.session.commit()
