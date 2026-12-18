@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block titulo %}Canchas - Fútbol 5{% endblock %}
+{% block contenido %}
+  <h1>Canchas</h1>
+  <a href="{{ url_for('canchas.nueva') }}">Nueva cancha</a>
+  {% if canchas %}
+  <table>
+    <tr><th>Nombre</th><th>Precio/hora</th><th>Seña</th><th>Estado</th><th></th><th></th></tr>
+    {% for c in canchas %}
+    <tr>
+      <td>{{ c.nombre }}</td>
+      <td>${{ c.precio_hora }}</td>
+      <td>${{ c.monto_sena }}</td>
+      <td>{{ "Activa" if c.activa else "Inactiva" }}</td>
+      <td><a href="{{ url_for('canchas.editar', id=c.id) }}">Editar</a></td>
+      <td>
+        <form method="post" action="{{ url_for('canchas.cambiar_estado', id=c.id) }}">
+          <button type="submit">{{ "Dar de baja" if c.activa else "Reactivar" }}</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p>Todavía no hay canchas cargadas.</p>
+  {% endif %}
+{% endblock %}
