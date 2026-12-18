@@ -10,7 +10,7 @@
     <select name="cancha_id" required>
       {% for c in canchas %}
         <option value="{{ c.id }}" {% if c.id == cancha_id %}selected{% endif %}>
-          {{ c.nombre }} (${{ c.precio_hora }})
+          {{ c.nombre }} ({{ c.precio_hora | pesos }})
         </option>
       {% endfor %}
     </select>
@@ -20,11 +20,14 @@
 
 {% if horas is not none %}
   {% if horas %}
-    <ul>
-      {% for h in horas %}
-        <li><a href="{{ url_for('reservas.nuevo', cancha_id=cancha_id, fecha=fecha, hora=h.strftime('%H:%M')) }}">{{ h.strftime("%H:%M") }}</a></li>
-    {% endfor %} 
-    </ul>
+    <div class="horarios">
+  {% for h in horas %}
+    <a role="button" class="outline"
+       href="{{ url_for('reservas.nuevo', cancha_id=cancha_id, fecha=fecha, hora=h.strftime('%H:%M')) }}">
+      {{ h.strftime("%H:%M") }}
+    </a>
+  {% endfor %}
+</div>
   {% else %}
     <p>No hay horarios libres ese día.</p>
   {% endif %}

@@ -1,13 +1,11 @@
 import os
 from dotenv import load_dotenv
-from flask import Flask, app
+from flask import Flask
 from flask_login import LoginManager
 from flask_migrate import Migrate
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.orm import DeclarativeBase
 
-from flask_login import LoginManager
-login_manager = LoginManager()
 
 load_dotenv()
 
@@ -28,6 +26,7 @@ def create_app():
     db.init_app(app)
     migrate.init_app(app, db)
     app.config["SECRET_KEY"] = os.environ["SECRET_KEY"]
+    app.config["NOMBRE_COMPLEJO"] = os.environ.get("NOMBRE_COMPLEJO", "Fútbol 5")
     login_manager.init_app(app)
 
     from app import models  # noqa: F401
@@ -45,5 +44,9 @@ def create_app():
     app.register_blueprint(reservas_bp)
     login_manager.login_view = "auth.login"
     app.cli.add_command(crear_admin)
+
+    @app.template_filter("pesos")
+    def pesos(valor):
+        return "$" + f"{valor:,.0f}".replace(",", ".")
 
     return app

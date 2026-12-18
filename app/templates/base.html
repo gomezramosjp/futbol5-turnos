@@ -1,20 +1,29 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block titulo %}Fútbol 5{% endblock %}</title>
+    <title>{% block titulo %}{{ config.NOMBRE_COMPLEJO }}{% endblock %}</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.green.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilos.css') }}">
     {% block estilos %}{% endblock %}
 </head>
+<main class="container">
 <body>
-  {% if current_user.is_authenticated %}
-  <nav>
-    Hola, {{ current_user.usuario }}
-    <form method="post" action="{{ url_for('auth.logout') }}" style="display: inline;">
-      <button type="submit">Cerrar sesión</button>
-    </form>
-  </nav>
-  {% endif %}
+  
+        <nav>
+            <ul><li><strong>{{ config.NOMBRE_COMPLEJO }}</strong></li></ul>
+            {% if current_user.is_authenticated %}
+            <ul>
+                <li>Hola, {{ current_user.usuario }}</li>
+                <li>
+                <form method="post" action="{{ url_for('auth.logout') }}">
+                    <button type="submit" class="secondary outline">Cerrar sesión</button>
+                </form>
+                </li>
+            </ul>
+            {% endif %}
+        </nav>
 
   {% for mensaje in get_flashed_messages() %}
     <p style="color: red;">{{ mensaje }}</p>
@@ -22,4 +31,5 @@
 
   {% block contenido %}{% endblock %}
 </body>
+</main>
 </html>

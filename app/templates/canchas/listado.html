@@ -9,8 +9,8 @@
     {% for c in canchas %}
     <tr>
       <td>{{ c.nombre }}</td>
-      <td>${{ c.precio_hora }}</td>
-      <td>${{ c.monto_sena }}</td>
+      <td>{{ c.precio_hora | pesos }}</td>
+      <td>{{ c.monto_sena | pesos }}</td>
       <td>{{ "Activa" if c.activa else "Inactiva" }}</td>
       <td><a href="{{ url_for('canchas.editar', id=c.id) }}">Editar</a></td>
       <td>

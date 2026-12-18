@@ -3,7 +3,7 @@
 {% block contenido %}
 <h1>Confirmar reserva</h1>
 <p>{{ cancha.nombre }}, {{ fecha.strftime("%d/%m/%Y") }} a las {{ hora.strftime("%H:%M") }}</p>
-<p>Precio: ${{ cancha.precio_hora }}. Seña: ${{ cancha.monto_sena }}</p>
+<p>Precio: {{ cancha.precio_hora | pesos }}. Seña: {{ cancha.monto_sena | pesos }}</p>
 <form method="post">
   <label>Nombre <input type="text" name="nombre" maxlength="100" required></label>
   <label>Teléfono <input type="tel" name="telefono" maxlength="20" required></label>
