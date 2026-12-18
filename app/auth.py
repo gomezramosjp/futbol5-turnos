@@ -27,4 +27,4 @@ def logout():
 @bp.route("/admin")
 @login_required
 def panel():
-    return "Panel del admin (provisorio)"
+    return render_template("panel.html")

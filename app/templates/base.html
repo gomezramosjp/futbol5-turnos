@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block titulo %}Fútbol 5{% endblock %}</title>
+</head>
+<body>
+  {% if current_user.is_authenticated %}
+  <nav>
+    Hola, {{ current_user.usuario }}
+    <form method="post" action="{{ url_for('auth.logout') }}" style="display: inline;">
+      <button type="submit">Cerrar sesión</button>
+    </form>
+  </nav>
+  {% endif %}
+
+  {% for mensaje in get_flashed_messages() %}
+    <p style="color: red;">{{ mensaje }}</p>
+  {% endfor %}
+
+  {% block contenido %}{% endblock %}
+</body>
+</html>
