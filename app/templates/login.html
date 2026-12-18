@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ingresar - Fútbol 5</title>
+</head>
+<body>
+  <h1>Ingreso del administrador</h1>
+
+  {% for mensaje in get_flashed_messages() %}
+    <p style="color: red;">{{ mensaje }}</p>
+  {% endfor %}
+
+  <form method="post">
+    <label>Usuario: </label>
+    <input type="text" name="usuario" required>
+    <label>Contraseña: </label>
+    <input type="password" name="password" required>
+    <button type="submit">Ingresar</button>
+  </form>
+</body>
+</html>

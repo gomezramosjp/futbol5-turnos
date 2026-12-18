@@ -32,6 +32,9 @@ def create_app():
 
     from app import models  # noqa: F401
     from app.comandos import crear_admin
+    from app.auth import bp as auth_bp
+    app.register_blueprint(auth_bp)
+    login_manager.login_view = "auth.login"
     app.cli.add_command(crear_admin)
 
     return app
