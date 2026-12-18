@@ -1,5 +1,4 @@
 import os
-
 from dotenv import load_dotenv
 from flask import Flask
 from flask_migrate import Migrate
@@ -22,5 +21,9 @@ def create_app():
     app.config["SQLALCHEMY_DATABASE_URI"] = os.environ["DATABASE_URL"]
     db.init_app(app)
     migrate.init_app(app, db)
+
     from app import models  # noqa: F401
+    from app.comandos import crear_admin
+    app.cli.add_command(crear_admin)
+
     return app
