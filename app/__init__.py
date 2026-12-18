@@ -32,10 +32,13 @@ def create_app():
 
     from app import models  # noqa: F401
     from app.comandos import crear_admin
+    from app.agenda import bp as agenda_bp
     from app.auth import bp as auth_bp
     from app.canchas import bp as canchas_bp
     from app.horarios import bp as horarios_bp
     from app.reservas import bp as reservas_bp
+
+    app.register_blueprint(agenda_bp)
     app.register_blueprint(auth_bp)
     app.register_blueprint(canchas_bp)
     app.register_blueprint(horarios_bp)

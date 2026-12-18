@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block titulo %}Agenda - Fútbol 5{% endblock %}
+{% block estilos %}
+<style>
+  .libre          { background: #ffffff; }
+  .pendiente_sena { background: #fff3b0; }
+  .senado         { background: #b3d9ff; }
+  .pagado         { background: #b8f0b8; }
+</style>
+{% endblock %}
+{% block contenido %}
+
+  <h1>Agenda del {{ fecha.strftime("%d/%m/%Y") }}</h1>
+  <form method="get">
+    <input type="date" name="fecha" value="{{ fecha }}">
+    <button type="submit">Ver</button>
+  </form>
+
+  {% if not horas %}
+    <p>Ese día el complejo está cerrado.</p>
+  {% else %}
+  <table border="1">
+    <tr>
+      <th>Hora</th>
+      {% for c in canchas %}<th>{{ c.nombre }}</th>{% endfor %}
+    </tr>
+    {% for h in horas %}
+    <tr>
+      <td>{{ h.strftime("%H:%M") }}</td>
+      {% for c in canchas %}
+        {% set t = ocupados.get((c.id, h)) %}
+        <td class="{{ t.estado.value | lower if t else 'libre' }}">{% if t %}
+  {{ t.nombre_cliente }} - {{ t.telefono_cliente }} ({{ t.estado.value }})
+  <form method="post" action="{{ url_for('agenda.cambiar_estado', turno_id=t.id) }}">
+    {% for e in transiciones[t.estado] %}
+        <button name="estado" value="{{ e.name }}"
+        {% if e.name == 'CANCELADO' %}onclick="return confirm('¿Cancelar este turno?')"{% endif %}>
+        {{ e.name | capitalize }}
+        </button>
+    {% endfor %}
+  </form>
+{% else %}Libre{% endif %}</td>
+      {% endfor %}
+    </tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+{% endblock %}
