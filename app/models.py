@@ -42,11 +42,6 @@ class Cancha(db.Model):
     activa: Mapped[bool] = mapped_column(default=True)
     tipo_id: Mapped[int] = mapped_column(ForeignKey("tipos_cancha.id"))
     tipo: Mapped["TipoCancha"] = relationship()
-    def precio_para(self, hora):
-        """Precio del turno que empieza a esa hora (un time)."""
-        if self.hora_luz is not None and hora.hour >= self.hora_luz:
-            return self.precio_luz
-        return self.precio_hora
 
 class HorarioAtencion(db.Model):
     __tablename__ = "horarios_atencion"

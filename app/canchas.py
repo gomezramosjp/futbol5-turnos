@@ -59,7 +59,6 @@ def editar(id):
         else:
             cancha.nombre = nombre
             cancha.tipo_id = tipo_id
-            cancha.monto_sena = sena
             try:
                 db.session.commit()
             except IntegrityError:
