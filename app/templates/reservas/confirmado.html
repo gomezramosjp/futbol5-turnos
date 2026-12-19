@@ -8,12 +8,21 @@
         </header>
         <p>Tu código de reserva</p>
         <p class="codigo">{{ turno.codigo_reserva }}</p>
-        <p>Guardalo, lo vas a necesitar para <ahref="{{ url_for('reservas.cancelar', codigo=turno.codigo_reserva) }}">cancelar</a>.</p>
+        <p>Guardalo, lo vas a necesitar para <a href="{{ url_for('reservas.cancelar', codigo=turno.codigo_reserva) }}">cancelar</a>.</p>
         <hr>
         <p><strong>{{ cancha.nombre }}</strong><br>
             {{ turno.fecha.strftime("%d/%m/%Y") }} a las {{ turno.hora_inicio.strftime("%H:%M") }}</p>
         <footer>
             Para confirmarlo, pagá la seña de <strong>{{ turno.monto_sena | pesos }}</strong>.
+        {% if config.WHATSAPP_COMPLEJO %}
+            {% set mensaje = "Hola! Reservé " ~ cancha.nombre ~ " el " ~ turno.fecha.strftime("%d/%m") ~ " a las " ~ turno.hora_inicio.strftime("%H:%M") ~ ". Código: " ~ turno.codigo_reserva %}
+            <p class="centrado">
+                <a role="button" class="whatsapp" target="_blank" rel="noopener"
+                href="https://wa.me/{{ config.WHATSAPP_COMPLEJO }}?text={{ mensaje | urlencode }}">
+                <img src="{{ url_for('static', filename='img/whatsapp.svg') }}" alt="WhatsApp" width="24" height="24">  Avisar por WhatsApp
+                </a>
+            </p>
+        {% endif %}
             <p class="centrado"><a role="button" class="outline" href="{{ url_for('reservas.elegir') }}">Reservar otro turno</a></p>
         </footer>
     </article>

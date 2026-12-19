@@ -1,25 +1,46 @@
-{% extends "base.html" %}
-{% block titulo %}Horarios - Fútbol 5{% endblock %}
-{% block contenido %}
-  <h1>Horarios de atención</h1>
-  <table>
-    <tr><th>Día</th><th>Horario</th><th></th><th></th></tr>
-    {% for nombre in dias %}
-    {% set h = por_dia.get(loop.index0) %}
-    <tr>
-      <td>{{ nombre }}</td>
-      <td>{% if h %}{{ h.hora_apertura }} a {{ h.hora_cierre }} hs{% else %}Cerrado{% endif %}</td>
-      <td><a href="{{ url_for('horarios.editar', dia=loop.index0) }}">Editar</a></td>
-      <td>
-        {% if h %}
-        <form method="post" action="{{ url_for('horarios.cerrar', dia=loop.index0) }}">
 
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-          <button type="submit">Cerrar día</button>
-        </form>
-        {% endif %}
-      </td>
-    </tr>
+{% extends "base.html" %}
+{% block titulo %}Horarios - {{ config.NOMBRE_COMPLEJO }}{% endblock %}
+{% block contenido %}
+  <div class="encabezado">
+    <h1>Horarios de atención</h1>
+  </div>
+
+  <article>
+  <div class="overflow-auto">
+  <table class="striped">
+    <thead>
+      <tr><th>Día</th><th>Horario</th><th></th></tr>
+    </thead>
+    <tbody>
+    {% for nombre in dias %}
+      {% set h = por_dia.get(loop.index0) %}
+      <tr class="{{ '' if h else 'apagada' }}">
+        <td><strong>{{ nombre }}</strong></td>
+        <td>
+          {% if h %}
+            {{ h.hora_apertura }} a {{ h.hora_cierre }} hs
+          {% else %}
+            <span class="chip inactiva">Cerrado</span>
+          {% endif %}
+        </td>
+        <td>
+          <div class="acciones">
+            <a href="{{ url_for('horarios.editar', dia=loop.index0) }}" role="button" class="outline">
+              {{ "Editar" if h else "Abrir" }}
+            </a>
+            {% if h %}
+            <form method="post" action="{{ url_for('horarios.cerrar', dia=loop.index0) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="secondary outline">Cerrar día</button>
+            </form>
+            {% endif %}
+          </div>
+        </td>
+      </tr>
     {% endfor %}
+    </tbody>
   </table>
-{% endblock %}
+  </div>
+  </article>
+{% endblock %}  

@@ -1,28 +1,51 @@
 {% extends "base.html" %}
-{% block titulo %}Canchas - Fútbol 5{% endblock %}
+{% block titulo %}Canchas - {{ config.NOMBRE_COMPLEJO }}{% endblock %}
 {% block contenido %}
-  <h1>Canchas</h1>
-  <a href="{{ url_for('canchas.nueva') }}">Nueva cancha</a>
+  <div class="encabezado">
+    <h1>Canchas</h1>
+    <a href="{{ url_for('canchas.nueva') }}" role="button">+ Nueva cancha</a>
+  </div>
+
   {% if canchas %}
-  <table>
-    <tr><th>Nombre</th><th>Precio/hora</th><th>Seña</th><th>Estado</th><th></th><th></th></tr>
+  <article>
+  <div class="overflow-auto">
+  <table class="striped">
+    <thead>
+      <tr><th>Nombre</th><th>Precio/hora</th><th>Seña</th><th>Estado</th><th></th></tr>
+    </thead>
+    <tbody>
     {% for c in canchas %}
-    <tr>
-      <td>{{ c.nombre }}</td>
-      <td>{{ c.precio_hora | pesos }}</td>
-      <td>{{ c.monto_sena | pesos }}</td>
-      <td>{{ "Activa" if c.activa else "Inactiva" }}</td>
-      <td><a href="{{ url_for('canchas.editar', id=c.id) }}">Editar</a></td>
-      <td>
-        <form method="post" action="{{ url_for('canchas.cambiar_estado', id=c.id) }}">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-          <button type="submit">{{ "Dar de baja" if c.activa else "Reactivar" }}</button>
-        </form>
-      </td>
-    </tr>
+      <tr class="{{ '' if c.activa else 'apagada' }}">
+        <td><strong>{{ c.nombre }}</strong></td>
+        <td>{{ c.precio_hora | pesos }}</td>
+        <td>{{ c.monto_sena | pesos }}</td>
+        <td>
+          <span class="chip {{ 'activa' if c.activa else 'inactiva' }}">
+            {{ "Activa" if c.activa else "Inactiva" }}
+          </span>
+        </td>
+        <td>
+          <div class="acciones">
+            <a href="{{ url_for('canchas.editar', id=c.id) }}" role="button" class="outline">Editar</a>
+            <form method="post" action="{{ url_for('canchas.cambiar_estado', id=c.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="secondary outline">
+                {{ "Dar de baja" if c.activa else "Reactivar" }}
+              </button>
+            </form>
+          </div>
+        </td>
+      </tr>
     {% endfor %}
+    </tbody>
   </table>
+  </div>
+  </article>
   {% else %}
-  <p>Todavía no hay canchas cargadas.</p>
+  <article class="centrado">
+    <p>Todavía no hay canchas cargadas.</p>
+    <a href="{{ url_for('canchas.nueva') }}" role="button">Cargar la primera</a>
+  </article>
   {% endif %}
 {% endblock %}
+

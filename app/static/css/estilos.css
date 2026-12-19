@@ -156,3 +156,69 @@ button.tilde-ok::after {
   color: inherit;
   text-decoration: none;
 }
+button, [role="button"] {
+  transition: transform 0.15s ease, box-shadow 0.15s ease,
+              background-color 0.15s ease;
+}
+
+button:hover:not(:disabled),
+[role="button"]:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+button:active, [role="button"]:active {
+  transform: translateY(0);
+}
+
+.horarios [role="button"]:hover {
+  background-color: var(--pico-primary);
+  color: #fff;
+}
+
+
+.encabezado {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.encabezado h1 { margin: 0; }
+
+.acciones {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+}
+.acciones form { margin: 0; }
+.acciones button,
+.acciones [role="button"] {
+  width: auto;
+  margin: 0;
+  padding: 0.3rem 0.9rem;
+  font-size: 0.85rem;
+}
+
+.chip {
+  padding: 0.15rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+}
+.chip.activa   { background: #c8f0c8; color: #1b5e20; }
+.chip.inactiva { background: #eeeeee; color: #666666; }
+
+tr.apagada td { opacity: 0.6; }
+
+a.whatsapp {
+  background-color: #25d366;
+  border-color: #25d366;
+  color: #fff;
+}
+.icono {
+  width: 1.2em;
+  height: 1.2em;
+  vertical-align: -0.25em;
+  margin-right: 0.4rem;
+}

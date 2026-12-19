@@ -11,7 +11,7 @@
 <body class="{% block clase_body %}{% endblock %}">
   <main class="container">
     <nav>
-      <ul><li><a href="{{ url_for('reservas.elegir') }}" class="marca"><strong>{{ config.NOMBRE_COMPLEJO }}</strong></a></li></ul>
+      <ul><li><a href="{{ url_for('auth.panel') if current_user.is_authenticated else url_for('reservas.elegir') }}"><strong>{{ config.NOMBRE_COMPLEJO }}</strong></a></li></ul>
       {% if current_user.is_authenticated %}
       <ul>
         <li>Hola, {{ current_user.usuario }}</li>

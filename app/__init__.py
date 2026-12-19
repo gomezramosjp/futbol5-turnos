@@ -29,6 +29,7 @@ def create_app():
     migrate.init_app(app, db)
     app.config["SECRET_KEY"] = os.environ["SECRET_KEY"]
     app.config["NOMBRE_COMPLEJO"] = os.environ.get("NOMBRE_COMPLEJO", "Fútbol 5")
+    app.config["WHATSAPP_COMPLEJO"] = os.environ.get("WHATSAPP_COMPLEJO", "")
     login_manager.init_app(app)
     csrf.init_app(app)
 

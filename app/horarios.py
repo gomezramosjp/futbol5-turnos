@@ -1,7 +1,8 @@
 from flask import Blueprint, render_template, abort, flash, redirect, request, url_for
 from flask_login import login_required
 from app import db
-from app.models import HorarioAtencion
+from app.models import HorarioAtencion, Turno, EstadoTurno
+from app.tiempo import ahora_local
 
 bp = Blueprint("horarios", __name__, url_prefix="/admin/horarios")
 
@@ -47,6 +48,18 @@ def editar(dia):
 def cerrar(dia):
     if not 0 <= dia <= 6:
         abort(404)
+    hoy = ahora_local().date()
+    futuros = db.session.scalars(
+        db.select(Turno).where(
+            Turno.fecha >= hoy,
+            Turno.estado != EstadoTurno.CANCELADO,
+        )
+    )
+    afectados = [t for t in futuros if t.fecha.weekday() == dia]
+    if afectados:
+        flash(f"No se puede cerrar el {DIAS[dia]}: hay {len(afectados)} "
+              "turno(s) reservado(s). Cancelalos desde la agenda primero.")
+        return redirect(url_for("horarios.listar"))
     horario = db.session.scalar(
         db.select(HorarioAtencion).filter_by(dia_semana=dia)
     )
