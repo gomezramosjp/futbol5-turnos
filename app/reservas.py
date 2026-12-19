@@ -6,13 +6,45 @@ from flask import Blueprint, flash, render_template, request, redirect, url_for
 
 from app import db
 from app.disponibilidad import horas_disponibles
-from app.models import Cancha, Turno
-from app.tiempo import ahora_local
+from app.models import Cancha, Turno, EstadoTurno
+from app.tiempo import ahora_local, turno_empezado
 from sqlalchemy.exc import IntegrityError
 
 bp = Blueprint("reservas", __name__, url_prefix="/reservar")
 
 ALFABETO = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+CANCELABLES = (EstadoTurno.PENDIENTE_SENA,)
+
+
+@bp.route("/cancelar", methods=["GET", "POST"])
+def cancelar():
+    codigo = request.args.get("codigo", "").strip().upper()
+    turno = cancha = None
+    if codigo:
+        turno = db.session.scalar(
+            db.select(Turno).where(Turno.codigo_reserva == codigo)
+        )
+        if turno is None:
+            flash("No encontramos ninguna reserva con ese código.")
+        else:
+            cancha = db.session.get(Cancha, turno.cancha_id)
+
+    cancelable = (turno is not None
+                  and turno.estado in CANCELABLES
+                  and not turno_empezado(turno.fecha, turno.hora_inicio))
+
+    if request.method == "POST":
+        if cancelable:
+            turno.estado = EstadoTurno.CANCELADO
+            turno.cancelado_en = ahora_local()
+            db.session.commit()
+            flash("Listo, tu reserva quedó cancelada.")
+        else:
+            flash("Tu turno ya está señado o pagado: para cancelarlo comunicate con el complejo.")
+        return redirect(url_for("reservas.cancelar", codigo=codigo))
+
+    return render_template("reservas/cancelar.html", codigo=codigo,
+                           turno=turno, cancha=cancha, cancelable=cancelable)
 
 
 def generar_codigo():
@@ -102,3 +134,4 @@ def confirmado(codigo):
     turno = db.first_or_404(db.select(Turno).where(Turno.codigo_reserva == codigo))
     cancha = db.session.get(Cancha, turno.cancha_id)
     return render_template("reservas/confirmado.html", turno=turno, cancha=cancha)
+    

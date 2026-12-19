@@ -8,7 +8,7 @@
         </header>
         <p>Tu código de reserva</p>
         <p class="codigo">{{ turno.codigo_reserva }}</p>
-        <p>Guardalo, lo vas a necesitar para cancelar.</p>
+        <p>Guardalo, lo vas a necesitar para <ahref="{{ url_for('reservas.cancelar', codigo=turno.codigo_reserva) }}">cancelar</a>.</p>
         <hr>
         <p><strong>{{ cancha.nombre }}</strong><br>
             {{ turno.fecha.strftime("%d/%m/%Y") }} a las {{ turno.hora_inicio.strftime("%H:%M") }}</p>

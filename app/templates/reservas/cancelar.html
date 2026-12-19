@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block titulo %}Cancelar reserva - {{ config.NOMBRE_COMPLEJO }}{% endblock %}
+{% block clase_body %}cesped{% endblock %}
+{% block contenido %}
+<article class="tarjeta-reserva">
+  <h1>Cancelar reserva</h1>
+  <form method="get">
+    <label>Código de reserva
+      <input type="text" name="codigo" value="{{ codigo }}" maxlength="12" required>
+    </label>
+    <div class="centrado"><button type="submit" class="outline">Buscar</button></div>
+  </form>
+  {% if turno %}
+    <hr>
+    <p><strong>{{ cancha.nombre }}</strong><br>
+       {{ turno.fecha.strftime("%d/%m/%Y") }} a las {{ turno.hora_inicio.strftime("%H:%M") }}<br>
+       A nombre de {{ turno.nombre_cliente }} · Estado: {{ turno.estado.value }}</p>
+  {% endif %}
+</article>
+{% endblock %}
