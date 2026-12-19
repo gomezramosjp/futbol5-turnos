@@ -1,12 +1,14 @@
 {% extends "base.html" %}
-{% block titulo %}Ingresar - Fútbol 5{% endblock %}
+{% block titulo %}Ingresar - {{ config.NOMBRE_COMPLEJO }}{% endblock %}
 {% block contenido %}
-  <h1>Ingreso del administrador</h1>
-  <form method="post">
-    <label>Usuario: </label>
-    <input type="text" name="usuario" required>
-    <label>Contraseña: </label>
-    <input type="password" name="password" required>
-    <button type="submit">Ingresar</button>
-  </form>
+  <article class="angosta">
+    <h1>Ingreso</h1>
+    <form method="post">
+      <label>Usuario:</label>
+      <input type="text" name="usuario" required>
+      <label>Contraseña:</label>
+      <input type="password" name="password" required>
+      <button type="submit">Ingresar</button>
+    </form>
+  </article>
 {% endblock %}

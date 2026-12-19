@@ -1,8 +1,9 @@
 {% extends "base.html" %}
 {% block titulo %}Reserva confirmada{% endblock %}
+{% block clase_body %}cesped{% endblock %}
 {% block contenido %}
     <article class="ticket">
-        <header>
+        <header>   
             <h1>¡Turno reservado!</h1>
         </header>
         <p>Tu código de reserva</p>
@@ -13,6 +14,7 @@
             {{ turno.fecha.strftime("%d/%m/%Y") }} a las {{ turno.hora_inicio.strftime("%H:%M") }}</p>
         <footer>
             Para confirmarlo, pagá la seña de <strong>{{ turno.monto_sena | pesos }}</strong>.
+            <p class="centrado"><a role="button" class="outline" href="{{ url_for('reservas.elegir') }}">Reservar otro turno</a></p>
         </footer>
     </article>
 {% endblock %}

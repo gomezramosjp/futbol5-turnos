@@ -1,22 +1,27 @@
 {% extends "base.html" %}
-{% block titulo %}Reservar turno{% endblock %}
+{% block titulo %}Reservar - {{ config.NOMBRE_COMPLEJO }}{% endblock %}
+{% block clase_body %}cesped{% endblock %}
 {% block contenido %}
-<h1>Reservar turno</h1>
-<form method="get">
-  <label>Fecha
-    <input type="date" name="fecha" min="{{ hoy.isoformat() }}" value="{{ fecha }}" required>
-  </label>
-  <label>Cancha
-    <select name="cancha_id" required>
-      {% for c in canchas %}
-        <option value="{{ c.id }}" {% if c.id == cancha_id %}selected{% endif %}>
-          {{ c.nombre }} ({{ c.precio_hora | pesos }})
-        </option>
-      {% endfor %}
-    </select>
-  </label>
-  <button type="submit">Ver horarios</button>
-</form>
+<article class="tarjeta-reserva">
+  <h1>Reservá tu cancha</h1>
+  <p class="bajada">Elegí el día y la cancha, y en un minuto tenés tu turno.</p>
+  <form method="get">
+    <div class="grid">
+      <label>Fecha
+        <input type="date" name="fecha" min="{{ hoy.isoformat() }}" value="{{ fecha }}" required>
+      </label>
+      <label>Cancha
+        <select name="cancha_id" required>
+          {% for c in canchas %}
+            <option value="{{ c.id }}" {% if c.id == cancha_id %}selected{% endif %}>
+              {{ c.nombre }} ({{ c.precio_hora | pesos }})
+            </option>
+          {% endfor %}
+        </select>
+      </label>
+    </div>
+    <button type="submit">Ver horarios</button>
+  </form>
 
 {% if horas is not none %}
   {% if horas %}
@@ -32,4 +37,5 @@
     <p>No hay horarios libres ese día.</p>
   {% endif %}
 {% endif %}
+</article>
 {% endblock %}

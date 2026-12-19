@@ -1,8 +1,22 @@
 {% extends "base.html" %}
-{% block titulo %}Panel - Fútbol 5{% endblock %}
+{% block titulo %}Panel - {{ config.NOMBRE_COMPLEJO }}{% endblock %}
 {% block contenido %}
   <h1>Panel del administrador</h1>
-    <a href="{{ url_for('canchas.listar') }}">Canchas</a>
-    <a href="{{ url_for('horarios.listar') }}">Horarios</a>
-    <a href="{{ url_for('agenda.ver') }}">Agenda</a>
+  <div class="grid">
+    <article>
+      <h3>Agenda</h3>
+      <p>Turnos del día y cambio de estado.</p>
+      <a role="button" href="{{ url_for('agenda.ver') }}">Ver agenda</a>
+    </article>
+    <article>
+      <h3>Canchas</h3>
+      <p>Alta, precios y señas.</p>
+      <a role="button" class="secondary" href="{{ url_for('canchas.listar') }}">Gestionar</a>
+    </article>
+    <article>
+      <h3>Horarios</h3>
+      <p>Días y horas de atención.</p>
+      <a role="button" class="secondary" href="{{ url_for('horarios.listar') }}">Gestionar</a>
+    </article>
+  </div>
 {% endblock %}
