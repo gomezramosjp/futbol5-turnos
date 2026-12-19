@@ -1,11 +1,15 @@
 import os
 from dotenv import load_dotenv
-from flask import Flask
+from flask import Flask, flash, redirect, url_for
+from flask_limiter import Limiter
+from flask_limiter.util import get_remote_address
 from flask_login import LoginManager
 from flask_migrate import Migrate
 from flask_sqlalchemy import SQLAlchemy
 from flask_wtf.csrf import CSRFProtect
 from sqlalchemy.orm import DeclarativeBase
+
+
 
 
 load_dotenv()
@@ -18,7 +22,8 @@ class Base(DeclarativeBase):
 db = SQLAlchemy(model_class=Base)
 migrate = Migrate()
 login_manager = LoginManager()
-csrf = CSRFProtect()      
+csrf = CSRFProtect()
+limiter = Limiter(key_func=get_remote_address, storage_uri="memory://")    
 
 
 
@@ -32,6 +37,12 @@ def create_app():
     app.config["WHATSAPP_COMPLEJO"] = os.environ.get("WHATSAPP_COMPLEJO", "")
     login_manager.init_app(app)
     csrf.init_app(app)
+    limiter.init_app(app)
+
+    @app.errorhandler(429)
+    def demasiados_pedidos(e):
+        flash("Hiciste muchas reservas seguidas. Probá de nuevo más tarde.")
+        return redirect(url_for("reservas.elegir"))
 
     from app import models  # noqa: F401
     from app.comandos import crear_admin

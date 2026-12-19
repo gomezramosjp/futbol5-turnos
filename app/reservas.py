@@ -4,7 +4,7 @@ from datetime import date, time
 
 from flask import Blueprint, flash, render_template, request, redirect, url_for
 
-from app import db
+from app import db, limiter
 from app.disponibilidad import horas_disponibles
 from app.models import Cancha, Turno, EstadoTurno
 from app.tiempo import ahora_local, turno_empezado
@@ -106,7 +106,9 @@ def leer_pedido(datos):
         return None
     return cancha, fecha, hora
 
+
 @bp.route("/nuevo", methods=["GET", "POST"])
+@limiter.limit("5 per hour", methods=["POST"])
 def nuevo():
     pedido = leer_pedido(request.args)
     if pedido is None:
