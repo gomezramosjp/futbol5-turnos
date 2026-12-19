@@ -6,27 +6,47 @@ from flask_login import UserMixin
 from typing import Optional
 
 from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, Numeric, SmallInteger, String, func, text
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app import db
 
+class TipoCancha(db.Model):
+    __tablename__ = "tipos_cancha"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    nombre: Mapped[str] = mapped_column(String(30), unique=True)
+    precio_hora: Mapped[Decimal] = mapped_column(Numeric(10, 2))
+    monto_sena: Mapped[Decimal] = mapped_column(Numeric(10, 2))
+    precio_luz: Mapped[Optional[Decimal]] = mapped_column(Numeric(10, 2))
+    hora_luz: Mapped[Optional[int]] = mapped_column(SmallInteger)
+
+    __table_args__ = (
+        CheckConstraint("precio_hora > 0", name="ck_tipo_precio_positivo"),
+        CheckConstraint("monto_sena >= 0 AND monto_sena <= precio_hora", name="ck_tipo_sena_valida"),
+        CheckConstraint("(precio_luz IS NULL) = (hora_luz IS NULL)", name="ck_tipo_luz_completa"),
+        CheckConstraint("hora_luz BETWEEN 0 AND 23", name="ck_tipo_hora_luz_valida"),
+        CheckConstraint("precio_luz >= monto_sena", name="ck_tipo_sena_valida_luz"),
+    )
+
+    def precio_para(self, hora):
+        """Precio del turno que empieza a esa hora (un time)."""
+        if self.hora_luz is not None and hora.hour >= self.hora_luz:
+            return self.precio_luz
+        return self.precio_hora
 
 class Cancha(db.Model):
     __tablename__ = "canchas"
 
     id: Mapped[int] = mapped_column(primary_key=True)
     nombre: Mapped[str] = mapped_column(String(50), unique=True)
-    precio_hora: Mapped[Decimal] = mapped_column(Numeric(10, 2))
-    monto_sena: Mapped[Decimal] = mapped_column(Numeric(10, 2))
     activa: Mapped[bool] = mapped_column(default=True)
-
-    __table_args__ = (
-        CheckConstraint("precio_hora > 0", name="ck_cancha_precio_positivo"),
-        CheckConstraint(
-            "monto_sena >= 0 AND monto_sena <= precio_hora",
-            name="ck_cancha_sena_valida",
-        ),
-    )
+    tipo_id: Mapped[int] = mapped_column(ForeignKey("tipos_cancha.id"))
+    tipo: Mapped["TipoCancha"] = relationship()
+    def precio_para(self, hora):
+        """Precio del turno que empieza a esa hora (un time)."""
+        if self.hora_luz is not None and hora.hour >= self.hora_luz:
+            return self.precio_luz
+        return self.precio_hora
 
 class HorarioAtencion(db.Model):
     __tablename__ = "horarios_atencion"

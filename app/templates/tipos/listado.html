@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block titulo %}Tipos de cancha - {{ config.NOMBRE_COMPLEJO }}{% endblock %}
+{% block contenido %}
+  <div class="encabezado">
+    <h1>Tipos de cancha</h1>
+    <a href="{{ url_for('tipos.nuevo') }}" role="button">+ Nuevo tipo</a>
+  </div>
+
+  {% if tipos %}
+  <article>
+  <div class="overflow-auto">
+  <table class="striped">
+    <thead>
+      <tr><th>Tipo</th><th>Precio</th><th>Con luz</th><th>Seña</th><th></th></tr>
+    </thead>
+    <tbody>
+    {% for t in tipos %}
+      <tr>
+        <td><strong>{{ t.nombre }}</strong></td>
+        <td>{{ t.precio_hora | pesos }}</td>
+        <td>
+          {% if t.hora_luz is not none %}
+            {{ t.precio_luz | pesos }} desde las {{ t.hora_luz }} h
+          {% else %}
+            Mismo precio
+          {% endif %}
+        </td>
+        <td>{{ t.monto_sena | pesos }}</td>
+        <td>
+          <div class="acciones">
+            <a href="{{ url_for('tipos.editar', id=t.id) }}" role="button" class="outline">Editar</a>
+          </div>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  </article>
+  {% else %}
+  <article class="centrado">
+    <p>Todavía no hay tipos de cancha.</p>
+    <a href="{{ url_for('tipos.nuevo') }}" role="button">Cargar el primero</a>
+  </article>
+  {% endif %}
+{% endblock %}

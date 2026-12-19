@@ -3,7 +3,7 @@ from datetime import time
 from sqlalchemy import select, update
 
 from app import db
-from app.models import EstadoTurno, HorarioAtencion, Turno
+from app.models import EstadoTurno, HorarioAtencion, Turno, Cancha
 from app.tiempo import ahora_local, turno_empezado, PLAZO_SENA
 
 
@@ -48,3 +48,16 @@ def cancelar_vencidos(ahora=None):
         .values(estado=EstadoTurno.CANCELADO, cancelado_en=ahora)
     )
     db.session.commit()
+
+def libres_por_tipo(tipo_id, fecha, ahora=None):
+    """{hora: [ids de canchas libres]} para las canchas activas de ese tipo."""
+    canchas = db.session.scalars(
+        select(Cancha.id)
+        .where(Cancha.tipo_id == tipo_id, Cancha.activa)
+        .order_by(Cancha.nombre)
+    ).all()
+    libres = {}
+    for cancha_id in canchas:
+        for hora in horas_disponibles(cancha_id, fecha, ahora):
+            libres.setdefault(hora, []).append(cancha_id)
+    return dict(sorted(libres.items()))

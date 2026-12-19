@@ -15,7 +15,8 @@
       {% if current_user.is_authenticated %}
        {% if current_user.is_authenticated %}
       <ul class="menu-admin">
-        <li><a href="{{ url_for('agenda.ver') }}" class="{{ 'activo' if request.blueprint == 'agenda' }}">Agenda</a></li> 
+        <li><a href="{{ url_for('agenda.ver') }}" class="{{ 'activo' if request.blueprint == 'agenda' }}">Agenda</a></li>
+        <li><a href="{{ url_for('tipos.listar') }}" class="{{ 'activo' if request.blueprint == 'tipos' }}">Precios</a></li>
         <li><a href="{{ url_for('canchas.listar') }}" class="{{ 'activo' if request.blueprint == 'canchas' }}">Canchas</a></li>
         <li><a href="{{ url_for('horarios.listar') }}" class="{{ 'activo' if request.blueprint == 'horarios' }}">Horarios</a></li>
         <li>

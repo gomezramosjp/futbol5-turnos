@@ -5,8 +5,8 @@ from datetime import date, time
 from flask import Blueprint, flash, render_template, request, redirect, url_for
 
 from app import db, limiter
-from app.disponibilidad import horas_disponibles
-from app.models import Cancha, Turno, EstadoTurno
+from app.disponibilidad import horas_disponibles,  libres_por_tipo
+from app.models import Cancha, Turno, EstadoTurno, TipoCancha
 from app.tiempo import ahora_local, turno_empezado
 from sqlalchemy.exc import IntegrityError
 
@@ -63,48 +63,52 @@ def pendientes_de(telefono):
 
 @bp.route("/")
 def elegir():
-    canchas = db.session.scalars(
-        db.select(Cancha).where(Cancha.activa).order_by(Cancha.nombre)
+    tipos = db.session.scalars(
+        db.select(TipoCancha)
+        .where(TipoCancha.id.in_(db.select(Cancha.tipo_id).where(Cancha.activa)))
+        .order_by(TipoCancha.nombre)
     ).all()
     hoy = ahora_local().date()
 
     fecha_txt = request.args.get("fecha", "")
-    cancha_id = request.args.get("cancha_id", type=int)
+    tipo_id = request.args.get("tipo_id", type=int)
+    tipo = None
     horas = None  # None = todavía no buscó
 
-    if fecha_txt and cancha_id:
+    if fecha_txt and tipo_id:
         try:
             fecha = date.fromisoformat(fecha_txt)
         except ValueError:
             fecha = None
-        cancha = db.session.get(Cancha, cancha_id)
+        tipo = db.session.get(TipoCancha, tipo_id)
         if fecha is None or fecha < hoy:
             flash("Elegí una fecha válida, de hoy en adelante.")
-        elif cancha is None or not cancha.activa:
-            flash("Esa cancha no está disponible.")
+        elif tipo is None or tipo not in tipos:
+            flash("Ese tipo de cancha no está disponible.")
         else:
-            horas = horas_disponibles(cancha_id, fecha)
+            horas = list(libres_por_tipo(tipo_id, fecha))
 
     return render_template(
         "reservas/elegir.html",
-        canchas=canchas, hoy=hoy, fecha=fecha_txt,
-        cancha_id=cancha_id, horas=horas,
+        tipos=tipos, hoy=hoy, fecha=fecha_txt,
+        tipo_id=tipo_id, tipo=tipo, horas=horas,
     )
 
 def leer_pedido(datos):
-    """Valida cancha, fecha y hora. Devuelve (cancha, fecha, hora) o None."""
+    """Valida tipo, fecha y hora. Devuelve (tipo, fecha, hora, canchas_libres) o None."""
     try:
         fecha = date.fromisoformat(datos.get("fecha", ""))
         hora = time.fromisoformat(datos.get("hora", ""))
     except ValueError:
         return None
-    cancha_id = datos.get("cancha_id", type=int)
-    cancha = db.session.get(Cancha, cancha_id) if cancha_id else None
-    if cancha is None or not cancha.activa:
+    tipo_id = datos.get("tipo_id", type=int)
+    tipo = db.session.get(TipoCancha, tipo_id) if tipo_id else None
+    if tipo is None:
         return None
-    if hora not in horas_disponibles(cancha.id, fecha):
+    canchas_libres = libres_por_tipo(tipo.id, fecha).get(hora)
+    if not canchas_libres:
         return None
-    return cancha, fecha, hora
+    return tipo, fecha, hora, canchas_libres
 
 
 @bp.route("/nuevo", methods=["GET", "POST"])
@@ -114,7 +118,7 @@ def nuevo():
     if pedido is None:
         flash("Ese turno no está disponible. Elegí otro.")
         return redirect(url_for("reservas.elegir"))
-    cancha, fecha, hora = pedido
+    tipo, fecha, hora, canchas_libres = pedido
 
     if request.method == "POST":
         nombre = request.form["nombre"].strip()
@@ -124,22 +128,23 @@ def nuevo():
         elif pendientes_de(telefono) >= MAX_PENDIENTES:
             flash("Ya tenés reservas sin señar. Señá o cancelá una antes de pedir otra.")
         else:
-            turno = Turno(
-                cancha_id=cancha.id, fecha=fecha, hora_inicio=hora,
-                nombre_cliente=nombre, telefono_cliente=telefono,
-                codigo_reserva=generar_codigo(),
-                precio=cancha.precio_hora, monto_sena=cancha.monto_sena,
-            )
-            db.session.add(turno)
-            try:
-                db.session.commit()
-            except IntegrityError:
-                db.session.rollback()
-                flash("Alguien reservó ese turno recién. Elegí otro.")
-                return redirect(url_for("reservas.elegir"))
-            return redirect(url_for("reservas.confirmado", codigo=turno.codigo_reserva))
-
-    return render_template("reservas/nuevo.html", cancha=cancha, fecha=fecha, hora=hora)
+            for cancha_id in canchas_libres:
+                turno = Turno(
+                    cancha_id=cancha_id, fecha=fecha, hora_inicio=hora,
+                    nombre_cliente=nombre, telefono_cliente=telefono,
+                    codigo_reserva=generar_codigo(),
+                    precio=tipo.precio_para(hora), monto_sena=tipo.monto_sena,
+                )
+                db.session.add(turno)
+                try:
+                    db.session.commit()
+                except IntegrityError:
+                    db.session.rollback()  # otro la ganó: probamos la siguiente
+                else:
+                    return redirect(url_for("reservas.confirmado", codigo=turno.codigo_reserva))
+            flash("Alguien reservó ese horario recién. Elegí otro.")
+            return redirect(url_for("reservas.elegir"))
+    return render_template("reservas/nuevo.html", tipo=tipo, fecha=fecha, hora=hora, precio=tipo.precio_para(hora))
 
 
 @bp.route("/confirmado/<codigo>")

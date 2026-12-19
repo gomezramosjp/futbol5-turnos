@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block titulo %}Tipo de cancha - {{ config.NOMBRE_COMPLEJO }}{% endblock %}
+{% block contenido %}
+  <h1>{{ "Editar " ~ tipo.nombre if tipo else "Nuevo tipo de cancha" }}</h1>
+  {# Si el POST falló, mostramos lo que escribió; si no, lo que hay en la base #}
+  {% set v = request.form if request.method == "POST" else {} %}
+  <article>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Nombre (ej.: Fútbol 5, Fútbol 7, Pádel)
+      <input type="text" name="nombre" required maxlength="30"
+             value="{{ v.get('nombre', tipo.nombre if tipo else '') }}">
+    </label>
+    <div class="grid">
+      <label>Precio por hora
+        <input type="number" name="precio_hora" required min="0.01" step="0.01"
+               value="{{ v.get('precio_hora', tipo.precio_hora if tipo else '') }}">
+      </label>
+      <label>Seña
+        <input type="number" name="monto_sena" required min="0" step="0.01"
+               value="{{ v.get('monto_sena', tipo.monto_sena if tipo else '') }}">
+      </label>
+    </div>
+    <fieldset>
+      <legend>Con luz (dejalos vacíos si cobrás lo mismo todo el día)</legend>
+      <div class="grid">
+        <label>Precio con luz
+          <input type="number" name="precio_luz" min="0.01" step="0.01"
+                 value="{{ v.get('precio_luz', tipo.precio_luz if tipo and tipo.precio_luz is not none else '') }}">
+        </label>
+        <label>Se prende la luz a las
+          {% set elegida = v.get('hora_luz', tipo.hora_luz if tipo and tipo.hora_luz is not none else '') | string %}
+          <select name="hora_luz">
+            <option value="">Sin luz (mismo precio todo el día)</option>
+            {% for h in range(24) %}
+              <option value="{{ h }}" {% if h | string == elegida %}selected{% endif %}>{{ "%02d:00" % h }}</option>
+            {% endfor %}
+          </select>
+        </label>
+
+      </div>
+    </fieldset>
+    <button type="submit">Guardar</button>
+  </form>
+  </article>
+  <a href="{{ url_for('tipos.listar') }}">Volver</a>
+{% endblock %}

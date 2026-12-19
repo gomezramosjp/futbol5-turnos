@@ -11,14 +11,13 @@
   <div class="overflow-auto">
   <table class="striped">
     <thead>
-      <tr><th>Nombre</th><th>Precio/hora</th><th>Seña</th><th>Estado</th><th></th></tr>
+        <tr><th>Nombre</th><th>Tipo</th><th>Estado</th><th></th></tr>
     </thead>
     <tbody>
     {% for c in canchas %}
       <tr class="{{ '' if c.activa else 'apagada' }}">
         <td><strong>{{ c.nombre }}</strong></td>
-        <td>{{ c.precio_hora | pesos }}</td>
-        <td>{{ c.monto_sena | pesos }}</td>
+        <td>{{ c.tipo.nombre }}</td>
         <td>
           <span class="chip {{ 'activa' if c.activa else 'inactiva' }}">
             {{ "Activa" if c.activa else "Inactiva" }}

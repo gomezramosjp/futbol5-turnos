@@ -4,8 +4,8 @@
 {% block contenido %}
 <article class="tarjeta-reserva">
   <h1>Confirmá tu reserva</h1>
-  <p class="bajada">{{ cancha.nombre }}, {{ fecha.strftime("%d/%m/%Y") }} a las {{ hora.strftime("%H:%M") }}<br>
-     Precio: {{ cancha.precio_hora | pesos }} · Seña: {{ cancha.monto_sena | pesos }}</p>
+  <p class="bajada">{{ tipo.nombre }}, {{ fecha.strftime("%d/%m/%Y") }} a las {{ hora.strftime("%H:%M") }}<br>
+     Precio: {{ tipo.precio_hora | pesos }} · Seña: {{ tipo.monto_sena | pesos }}</p>
   <form method="post" class="con-pelota">
 
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
