@@ -13,16 +13,20 @@
     <nav>
       <ul><li><a href="{{ url_for('auth.panel') if current_user.is_authenticated else url_for('reservas.elegir') }}"><strong>{{ config.NOMBRE_COMPLEJO }}</strong></a></li></ul>
       {% if current_user.is_authenticated %}
-      <ul>
-        <li>Hola, {{ current_user.usuario }}</li>
+       {% if current_user.is_authenticated %}
+      <ul class="menu-admin">
+        <li><a href="{{ url_for('agenda.ver') }}" class="{{ 'activo' if request.blueprint == 'agenda' }}">Agenda</a></li> 
+        <li><a href="{{ url_for('canchas.listar') }}" class="{{ 'activo' if request.blueprint == 'canchas' }}">Canchas</a></li>
+        <li><a href="{{ url_for('horarios.listar') }}" class="{{ 'activo' if request.blueprint == 'horarios' }}">Horarios</a></li>
         <li>
           <form method="post" action="{{ url_for('auth.logout') }}">
-
-<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            <button type="submit" class="secondary outline">Cerrar sesión</button>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="salir" title="Cerrar sesión de {{ current_user.usuario }}">Salir</button>
           </form>
         </li>
       </ul>
+      {% endif %}
+      
       {% endif %}
     </nav>
 

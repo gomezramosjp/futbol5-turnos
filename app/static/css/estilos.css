@@ -222,3 +222,47 @@ a.whatsapp {
   vertical-align: -0.25em;
   margin-right: 0.4rem;
 }
+
+
+.menu-admin { flex-wrap: wrap; gap: 0.5rem; }
+.menu-admin form { margin: 0; }
+
+button.salir {
+  background: none;
+  border: none;
+  box-shadow: none;
+  padding: 0.25rem 0.75rem;
+  margin: 0;
+  width: auto;
+  color: var(--pico-muted-color);
+  font-size: 0.9rem;
+  transform: none;
+}
+button.salir:hover {
+  color: #d93526;
+  box-shadow: none;
+  transform: none;
+}
+.menu-admin a {
+  text-decoration: none;
+  color: var(--pico-color);
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  transition: background-color 0.15s ease;
+}
+.menu-admin a:hover {
+  background-color: rgba(46, 125, 50, 0.12);
+  color: var(--pico-primary);
+}
+.menu-admin a.activo {
+  background-color: var(--pico-primary);
+  color: #fff;
+}
+.menu-admin li:last-child {
+  border-left: 1px solid var(--pico-muted-border-color);
+  margin-left: 0.5rem;
+}
+
+html { scrollbar-gutter: stable; }
+
+nav { view-transition-name: encabezado; }
