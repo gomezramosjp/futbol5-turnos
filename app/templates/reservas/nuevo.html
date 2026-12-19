@@ -7,6 +7,8 @@
   <p class="bajada">{{ cancha.nombre }}, {{ fecha.strftime("%d/%m/%Y") }} a las {{ hora.strftime("%H:%M") }}<br>
      Precio: {{ cancha.precio_hora | pesos }} · Seña: {{ cancha.monto_sena | pesos }}</p>
   <form method="post" class="con-pelota">
+
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label>Nombre <input type="text" name="nombre" maxlength="100" required></label>
     <label>Teléfono <input type="tel" name="telefono" maxlength="20" required></label>
     <div class="centrado">

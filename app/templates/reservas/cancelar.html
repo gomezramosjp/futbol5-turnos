@@ -17,6 +17,7 @@
        A nombre de {{ turno.nombre_cliente }} · Estado: {{ turno.estado.etiqueta }}</p>
     {% if cancelable %}
       <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="centrado"><button type="submit">Cancelar mi turno</button></div>
       </form>
     {% elif turno.estado.value != "CANCELADO" %}

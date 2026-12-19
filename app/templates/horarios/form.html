@@ -3,6 +3,7 @@
 {% block contenido %}
   <h1>Horario del {{ nombre }}</h1>
   <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label>Abre a las
       <input type="number" name="hora_apertura" required min="0" max="23" value="{{ request.form.get('hora_apertura', horario.hora_apertura if horario else '') }}" />
     </label><br>

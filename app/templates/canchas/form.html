@@ -3,6 +3,7 @@
 {% block contenido %}
   <h1>Nueva cancha</h1>
   <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label>Nombre
       <input type="text" name="nombre" required maxlength="50" value="{{ request.form.get('nombre', '') }}" />
     </label><br>

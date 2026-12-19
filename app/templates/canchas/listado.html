@@ -15,6 +15,7 @@
       <td><a href="{{ url_for('canchas.editar', id=c.id) }}">Editar</a></td>
       <td>
         <form method="post" action="{{ url_for('canchas.cambiar_estado', id=c.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <button type="submit">{{ "Dar de baja" if c.activa else "Reactivar" }}</button>
         </form>
       </td>

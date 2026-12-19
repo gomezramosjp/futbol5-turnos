@@ -4,6 +4,7 @@ from flask import Flask
 from flask_login import LoginManager
 from flask_migrate import Migrate
 from flask_sqlalchemy import SQLAlchemy
+from flask_wtf.csrf import CSRFProtect
 from sqlalchemy.orm import DeclarativeBase
 
 
@@ -16,7 +17,8 @@ class Base(DeclarativeBase):
 
 db = SQLAlchemy(model_class=Base)
 migrate = Migrate()
-login_manager = LoginManager()          
+login_manager = LoginManager()
+csrf = CSRFProtect()      
 
 
 
@@ -28,6 +30,7 @@ def create_app():
     app.config["SECRET_KEY"] = os.environ["SECRET_KEY"]
     app.config["NOMBRE_COMPLEJO"] = os.environ.get("NOMBRE_COMPLEJO", "Fútbol 5")
     login_manager.init_app(app)
+    csrf.init_app(app)
 
     from app import models  # noqa: F401
     from app.comandos import crear_admin

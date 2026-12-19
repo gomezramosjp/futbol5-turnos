@@ -37,6 +37,7 @@
             <strong>{{ t.nombre_cliente }}</strong><br>
             <small>{{ t.telefono_cliente }}</small>
             <form method="post" action="{{ url_for('agenda.cambiar_estado', turno_id=t.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
               {% for e in transiciones[t.estado] %}
                 <button name="estado" value="{{ e.name }}"
                   {% if e.name == 'CANCELADO' %}class="secondary outline" onclick="return confirm('¿Cancelar este turno?')"{% endif %}>

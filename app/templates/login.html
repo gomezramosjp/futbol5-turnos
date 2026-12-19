@@ -4,6 +4,7 @@
   <article class="angosta">
     <h1>Ingreso</h1>
     <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <label>Usuario:</label>
       <input type="text" name="usuario" required>
       <label>Contraseña:</label>

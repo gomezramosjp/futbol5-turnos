@@ -17,6 +17,8 @@
         <li>Hola, {{ current_user.usuario }}</li>
         <li>
           <form method="post" action="{{ url_for('auth.logout') }}">
+
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <button type="submit" class="secondary outline">Cerrar sesión</button>
           </form>
         </li>
