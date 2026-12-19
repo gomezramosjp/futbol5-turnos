@@ -62,6 +62,10 @@ def create_app():
     login_manager.login_view = "auth.login"
     app.cli.add_command(crear_admin)
 
+    @app.route("/")
+    def inicio():
+        return redirect(url_for("reservas.elegir"))
+
     @app.template_filter("pesos")
     def pesos(valor):
         return "$" + f"{valor:,.0f}".replace(",", ".")
