@@ -29,3 +29,11 @@ document.querySelectorAll("form.con-pelota").forEach(function (form) {
     }
   });
 });
+
+var botonMenu = document.querySelector(".boton-menu");
+if (botonMenu) {
+  botonMenu.addEventListener("click", function () {
+    var abierto = botonMenu.closest("nav").classList.toggle("abierto");
+    botonMenu.setAttribute("aria-expanded", abierto);
+  });
+}

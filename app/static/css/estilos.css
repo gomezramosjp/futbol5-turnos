@@ -47,28 +47,30 @@ nav strong {
   letter-spacing: 0.2em;
   color: var(--pico-primary);
 }
-body.cesped {
+  body.cesped {
   min-height: 100vh;
-  background:
-    linear-gradient(rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.75)),
-    repeating-linear-gradient(90deg, #2e7d32 0 80px, #43a047 80px 160px);
-  background-attachment: fixed;
+  background: #eef0f3;
+}
 }
 
+body.cesped nav strong { color: #fff; }
+body.cesped > footer { color: rgba(255, 255, 255, 0.75); }
+
 .tarjeta-reserva {
-  max-width: 600px;
-  margin: 2rem auto;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+  border-radius: 12px;
+  border-top: 6px solid var(--pico-primary);
 }
+
 
 .bajada {
   color: var(--pico-muted-color);
 }
 
 .libre          { background: #ffffff; }
-.pendiente_sena { background: #fff3b0; }
-.senado         { background: #cfe6ff; }
-.pagado         { background: #c8f0c8; }
+.pendiente_sena { background: #fff4d6; box-shadow: inset 4px 0 0 #f59e0b; }
+.senado         { background: #e0ecff; box-shadow: inset 4px 0 0 #2563eb; }
+.pagado         { background: #dcf5e3; box-shadow: inset 4px 0 0 #16a34a; }
 
 .agenda td { vertical-align: top; }
 .agenda button {
@@ -146,8 +148,6 @@ button.tilde-ok::after {
 @keyframes girar    { to { transform: rotate(360deg); } }
 @keyframes brotar   { from { transform: scale(0.3); opacity: 0; } }
 @keyframes marcar   { to { transform: rotate(45deg) scale(1); } }
-@keyframes expandir { to { transform: scale(6); opacity: 0; } }
-
 @keyframes expandir {
   to { scale: 4; opacity: 0; }
 }
@@ -224,7 +224,6 @@ a.whatsapp {
   margin-right: 0.4rem;
 }
 
-
 .menu-admin { flex-wrap: wrap; gap: 0.5rem; }
 .menu-admin form { margin: 0; }
 
@@ -267,3 +266,95 @@ button.salir:hover {
 html { scrollbar-gutter: stable; }
 
 nav { view-transition-name: encabezado; }
+
+.boton-menu { display: none; }
+
+@media (max-width: 768px) {
+  nav { flex-wrap: wrap; }
+
+  /* --- Botón: 3 rayitas que se convierten en X --- */
+  .boton-menu {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    padding: 0 10px;
+    background: none;
+    border: 1px solid var(--pico-muted-border-color);
+  }
+  .boton-menu:hover { transform: none; box-shadow: none; }
+
+  .boton-menu span {
+    display: block;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--pico-primary);
+    transition: transform 0.3s ease, opacity 0.2s ease;
+  }
+  nav.abierto .boton-menu span:nth-child(1) { transform: translateY(8px) rotate(45deg); }
+  nav.abierto .boton-menu span:nth-child(2) { opacity: 0; }
+  nav.abierto .boton-menu span:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
+
+  /* --- Menú: se despliega deslizando hacia abajo --- */
+  .menu-admin {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    margin: 0;
+    gap: 0.25rem;
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    visibility: hidden;
+    transition: max-height 0.35s ease, opacity 0.25s ease,
+                margin 0.35s ease, visibility 0s linear 0.35s;
+  }
+  nav.abierto .menu-admin {
+    max-height: 400px;
+    opacity: 1;
+    visibility: visible;
+    margin-top: 0.5rem;
+    transition: max-height 0.35s ease, opacity 0.25s ease, margin 0.35s ease;
+  }
+
+  /* Los links bajan un poquito al aparecer */
+  .menu-admin li {
+    padding: 0;
+    transform: translateY(-8px);
+    transition: transform 0.3s ease;
+  }
+  nav.abierto .menu-admin li { transform: none; }
+
+  .menu-admin a {
+    display: block;
+    padding: 0.7rem 1rem;
+    border-radius: var(--pico-border-radius);
+  }
+
+  .menu-admin li:last-child {
+    border-left: none;
+    margin-left: 0;
+    border-top: 1px solid var(--pico-muted-border-color);
+    padding-top: 0.5rem;
+  }
+  button.salir { padding: 0.7rem 1rem; }
+}
+
+/* Respeta a quien pidió "menos movimiento" en su sistema */
+@media (prefers-reduced-motion: reduce) {
+  .boton-menu span, .menu-admin, .menu-admin li { transition: none; }
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+body > main { flex: 1; }
+
+.credito { font-size: 0.75rem; }
+.credito a { color: inherit; }

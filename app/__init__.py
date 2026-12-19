@@ -7,6 +7,7 @@ from flask_login import LoginManager
 from flask_migrate import Migrate
 from flask_sqlalchemy import SQLAlchemy
 from flask_wtf.csrf import CSRFProtect
+from datetime import date
 from sqlalchemy.orm import DeclarativeBase
 from werkzeug.middleware.proxy_fix import ProxyFix
 
@@ -71,5 +72,9 @@ def create_app():
     @app.template_filter("pesos")
     def pesos(valor):
         return "$" + f"{valor:,.0f}".replace(",", ".")
+
+    @app.context_processor
+    def datos_globales():
+        return {"anio": date.today().year}
 
     return app
