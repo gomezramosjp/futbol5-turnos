@@ -60,6 +60,15 @@ class EstadoTurno(enum.Enum):
     PAGADO = "PAGADO"
     CANCELADO = "CANCELADO"
 
+    @property
+    def etiqueta(self):
+        return {
+            "PENDIENTE_SENA": "Pendiente de seña",
+            "SENADO": "Señado",
+            "PAGADO": "Pagado",
+            "CANCELADO": "Cancelado",
+        }[self.value]
+    
 class Turno(db.Model):
     __tablename__ = "turnos"
 

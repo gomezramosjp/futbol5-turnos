@@ -151,3 +151,8 @@ button.tilde-ok::after {
 @keyframes expandir {
   to { scale: 4; opacity: 0; }
 }
+
+.marca {
+  color: inherit;
+  text-decoration: none;
+}

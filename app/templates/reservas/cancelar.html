@@ -14,7 +14,17 @@
     <hr>
     <p><strong>{{ cancha.nombre }}</strong><br>
        {{ turno.fecha.strftime("%d/%m/%Y") }} a las {{ turno.hora_inicio.strftime("%H:%M") }}<br>
-       A nombre de {{ turno.nombre_cliente }} · Estado: {{ turno.estado.value }}</p>
+       A nombre de {{ turno.nombre_cliente }} · Estado: {{ turno.estado.etiqueta }}</p>
+    {% if cancelable %}
+      <form method="post">
+        <div class="centrado"><button type="submit">Cancelar mi turno</button></div>
+      </form>
+    {% elif turno.estado.value != "CANCELADO" %}
+      <p class="aviso">Esta reserva ya no se puede cancelar online. Comunicate con el complejo.</p>
+    {% endif %}
   {% endif %}
+  <footer class="centrado">
+  <a role="button" class="outline" href="{{ url_for('reservas.elegir') }}">Volver a reservar</a>
+</footer>
 </article>
 {% endblock %}
