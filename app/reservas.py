@@ -14,6 +14,7 @@ bp = Blueprint("reservas", __name__, url_prefix="/reservar")
 
 ALFABETO = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 CANCELABLES = (EstadoTurno.PENDIENTE_SENA,)
+MAX_PENDIENTES = 2
 
 
 @bp.route("/cancelar", methods=["GET", "POST"])
@@ -51,6 +52,14 @@ def generar_codigo():
     """Código de 8 caracteres, sin O/0 ni I/1 para que no se confundan."""
     return "".join(secrets.choice(ALFABETO) for _ in range(8))
 
+def pendientes_de(telefono):
+    """Cuántos turnos sin señar tiene ese teléfono."""
+    return db.session.scalar(
+        db.select(db.func.count()).select_from(Turno).where(
+            Turno.telefono_cliente == telefono,
+            Turno.estado == EstadoTurno.PENDIENTE_SENA,
+        )
+    )
 
 @bp.route("/")
 def elegir():
@@ -107,9 +116,11 @@ def nuevo():
 
     if request.method == "POST":
         nombre = request.form["nombre"].strip()
-        telefono = request.form["telefono"].strip()
+        telefono = "".join(c for c in request.form["telefono"] if c.isdigit())
         if not nombre or not telefono:
             flash("Nombre y teléfono son obligatorios.")
+        elif pendientes_de(telefono) >= MAX_PENDIENTES:
+            flash("Ya tenés reservas sin señar. Señá o cancelá una antes de pedir otra.")
         else:
             turno = Turno(
                 cancha_id=cancha.id, fecha=fecha, hora_inicio=hora,
@@ -134,4 +145,3 @@ def confirmado(codigo):
     turno = db.first_or_404(db.select(Turno).where(Turno.codigo_reserva == codigo))
     cancha = db.session.get(Cancha, turno.cancha_id)
     return render_template("reservas/confirmado.html", turno=turno, cancha=cancha)
-    
