@@ -96,10 +96,10 @@ class Turno(db.Model):
     codigo_reserva: Mapped[str] = mapped_column(String(12), unique=True)
     precio: Mapped[Decimal] = mapped_column(Numeric(10, 2))
     monto_sena: Mapped[Decimal] = mapped_column(Numeric(10, 2))
+    monto_pagado: Mapped[Decimal] = mapped_column(Numeric(10, 2), default=0, server_default="0")
     estado: Mapped[EstadoTurno] = mapped_column(default=EstadoTurno.PENDIENTE_SENA)
     creado_en: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), server_default=func.now()
-    )
+        DateTime(timezone=True), server_default=func.now())
     cancelado_en: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
 
     __table_args__ = (
@@ -118,7 +118,26 @@ class Turno(db.Model):
             "EXTRACT(MINUTE FROM hora_inicio) = 0 AND EXTRACT(SECOND FROM hora_inicio) = 0",
             name="ck_turno_hora_en_punto",
         ),
+        CheckConstraint(
+            "monto_pagado >= 0 AND monto_pagado <= precio",
+            name="ck_turno_pagado_valido",
+        ),
     )
+
+
+
+    
+    @property
+    def resta(self):
+        return self.precio - self.monto_pagado
+
+    def registrar_pago(self, monto):
+        """Suma un pago y actualiza el estado solo."""
+        self.monto_pagado += monto
+        if self.monto_pagado >= self.precio:
+            self.estado = EstadoTurno.PAGADO
+        elif self.monto_pagado >= self.monto_sena:
+            self.estado = EstadoTurno.SENADO
 
 
 

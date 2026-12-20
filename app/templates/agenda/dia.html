@@ -6,6 +6,9 @@
     <strong>{{ t.nombre_cliente }}</strong><br>
     <small>{{ t.telefono_cliente }}</small>
     <br><small><em>{{ t.estado.etiqueta }}</em></small>
+     {% if t.monto_pagado and t.resta %}
+      <br><small>Pagó {{ t.monto_pagado | pesos }} · <strong>resta {{ t.resta | pesos }}</strong></small>
+    {% endif %}
     <form method="post" action="{{ url_for('agenda.cambiar_estado', turno_id=t.id) }}">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       {% for e in transiciones[t.estado] %}
@@ -13,6 +16,16 @@
           {% if e.name == 'CANCELADO' %}class="secondary outline" onclick="return confirm('¿Cancelar este turno?')"{% endif %}>{{ e.etiqueta }}</button>
       {% endfor %}
     </form>
+      {% if t.resta %}
+      <form method="post" action="{{ url_for('agenda.registrar_pago', turno_id=t.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <fieldset role="group" class="cobrar">
+          <input type="number" name="monto" min="1" max="{{ t.resta | int }}" step="1"
+                 placeholder="Monto $" required>
+          <button>Cobrar</button>
+        </fieldset>
+      </form>
+    {% endif %}
   {% endmacro %}
 
   <h1>Agenda del {{ fecha.strftime("%d/%m/%Y") }}</h1>
