@@ -9,8 +9,16 @@
   <form method="post" class="con-pelota">
 
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <label>Nombre <input type="text" name="nombre" maxlength="100" required></label>
-    <label>Teléfono <input type="tel" name="telefono" maxlength="20" required></label>
+    <label>Nombre
+        <input type="text" name="nombre" maxlength="40" required
+                pattern="[A-Za-zÁÉÍÓÚÜÑáéíóúüñ' \-]{2,40}"
+                title="Solo letras y espacios (2 a 40)" autocomplete="name">
+    </label>
+    <label>Celular (con código de área, sin 0 ni 15)
+        <input type="tel" name="telefono" maxlength="20" required inputmode="numeric"
+                placeholder="2644123456" autocomplete="tel">
+    </label>
+    
     <div class="centrado">
       <button type="submit">Reservar</button>
     </div>

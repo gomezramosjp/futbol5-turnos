@@ -9,6 +9,7 @@ from app.disponibilidad import horas_disponibles,  libres_por_tipo
 from app.models import Cancha, Turno, EstadoTurno, TipoCancha
 from app.tiempo import ahora_local, turno_empezado
 from sqlalchemy.exc import IntegrityError
+from app.validaciones import limpiar_nombre, limpiar_telefono
 
 bp = Blueprint("reservas", __name__, url_prefix="/reservar")
 
@@ -127,12 +128,12 @@ def nuevo():
     tipo, fecha, hora, canchas_libres = pedido
 
     if request.method == "POST":
-        nombre = request.form["nombre"].strip()
-        telefono = "".join(c for c in request.form["telefono"] if c.isdigit())
-        if not nombre or not telefono:
-            flash("Nombre y teléfono son obligatorios.")
-        elif pendientes_de(telefono) >= MAX_PENDIENTES:
-            flash("Ya tenés reservas sin señar. Señá o cancelá una antes de pedir otra.")
+        nombre = limpiar_nombre(request.form["nombre"])
+        telefono = limpiar_telefono(request.form["telefono"])
+        if nombre is None:
+            flash("Escribí tu nombre con letras (2 a 40).")
+        elif telefono is None:
+            flash("Celular inválido: código de área + número, sin 0 ni 15. Ej: 2644123456")
         else:
             for cancha_id in canchas_libres:
                 turno = Turno(
