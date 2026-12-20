@@ -414,3 +414,98 @@ body > main { flex: 1; }
   font-size: 0.85rem;
   margin: 0.5rem 0.3rem 0 0;
 }
+
+
+.segmento .pildora {
+  background: transparent;
+  border-color: transparent;
+  color: #6b7280;
+}
+
+.segmento .indicador {
+  background: #1f2937;
+}
+
+.segmento .pildora.activa {
+  color: #ffffff;
+}
+
+.pildoras {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin-bottom: 1rem;
+  padding-bottom: 0.25rem;
+}
+
+.pildora {
+  flex: none;
+  padding: 0.4rem 1rem;
+  border: 1px solid #dfe3e8;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #374151;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.pildora:hover {
+  border-color: var(--pico-primary);
+}
+
+.pildora.activa {
+  background: var(--pico-primary-background);
+  border-color: var(--pico-primary-background);
+  color: var(--pico-primary-inverse);
+  font-weight: 600;
+}
+.segmento {
+  display: inline-flex;
+  max-width: 100%;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  background: #e5e7eb;
+  border-radius: 999px;
+}
+
+
+.pildoras {
+  position: relative;
+}
+
+.pildora {
+  position: relative;
+  z-index: 1;
+}
+
+.pildoras .pildora.activa {
+  background: transparent;
+  border-color: transparent;
+}
+
+.indicador {
+  position: absolute;
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+/* Solo se anima cuando el usuario toca (no al cargar la página) */
+.indicador.animado {
+  transition: left 0.25s ease, width 0.25s ease;
+}
+
+.segmento .indicador {
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+.segmento .pildora.activa { color: #111827; }
+
+.dias .indicador { background: #1f2937; }
+.dias .pildora.activa { color: #ffffff; }
+
+/* Si el servidor tarda, los horarios se atenúan */
+#zona-horarios { transition: opacity 0.15s; }
+#zona-horarios.cargando { opacity: 0.4; }
+
+#zona-horarios + p { margin-top: 1.5rem; }

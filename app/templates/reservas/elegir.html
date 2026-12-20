@@ -3,40 +3,46 @@
 {% block clase_body %}cesped{% endblock %}
 {% block contenido %}
 <article class="tarjeta-reserva">
-  <h1>Reservá tu cancha</h1>
-  <p class="bajada">Elegí el día y la cancha, y en un minuto tenés tu turno.</p>
-  <form method="get">
-    <div class="grid">
-      <label>Fecha
-        <input type="date" name="fecha" min="{{ hoy.isoformat() }}" value="{{ fecha }}" required>
-      </label>
-      <label>Cancha
-        <select name="tipo_id" required>
-          {% for t in tipos %}
-            <option value="{{ t.id }}" {% if t.id == tipo_id %}selected{% endif %}>
-              {{ t.nombre }} (desde {{ t.precio_hora | pesos }})
-            </option>
-          {% endfor %}
-        </select>
-      </label>
-    </div>
-    <button type="submit">Ver horarios</button>
-  </form>
+   <h1>Reservá tu cancha</h1>
+  <p class="bajada">Tocá un horario y en un minuto tenés tu turno.</p>
 
-{% if horas is not none %}
-  {% if horas %}
-    <div class="horarios">
-      {% for h in horas %}
-        <a role="button" class="outline"
-           href="{{ url_for('reservas.nuevo', tipo_id=tipo_id, fecha=fecha, hora=h.strftime('%H:%M')) }}">
-          {{ h.strftime("%H:%M") }}<br><small>{{ tipo.precio_para(h) | pesos }}</small>
-        </a>
+{% if tipo %}
+  {% if tipos | length > 1 %}
+    <div class="pildoras segmento" data-param="tipo_id">
+      <span class="indicador"></span>
+      {% for t in tipos %}
+        <a href="{{ url_for('reservas.elegir', tipo_id=t.id, fecha=fecha) }}"
+           class="pildora {% if t == tipo %}activa{% endif %}">{{ t.nombre }}</a>
       {% endfor %}
     </div>
-  {% else %}
-    <p>No hay horarios libres ese día.</p>
   {% endif %}
+
+  <div class="pildoras dias" data-param="fecha">
+    <span class="indicador"></span>
+    {% for dia, etiqueta in dias %}
+      <a href="{{ url_for('reservas.elegir', tipo_id=tipo.id, fecha=dia) }}"
+         class="pildora {% if dia == fecha %}activa{% endif %}">{{ etiqueta }}</a>
+    {% endfor %}
+  </div>
+
+  <div id="zona-horarios">
+    {% if horas %}
+      <div class="horarios">
+        {% for h in horas %}
+          <a role="button" class="outline"
+             href="{{ url_for('reservas.nuevo', tipo_id=tipo.id, fecha=fecha, hora=h.strftime('%H:%M')) }}">
+            {{ h.strftime("%H:%M") }}<br><small>{{ tipo.precio_para(h) | pesos }}</small>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p>No quedan horarios libres ese día. Probá con otro.</p>
+    {% endif %}
+  </div>
+{% else %}
+  <p>Por ahora no hay canchas disponibles.</p>
 {% endif %}
+
 <p class="centrado"><a href="{{ url_for('reservas.cancelar') }}">¿Ya reservaste? Cancelá tu turno</a></p>
 </article>
 {% endblock %}

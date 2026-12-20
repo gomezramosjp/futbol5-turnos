@@ -1,6 +1,6 @@
 import secrets
 
-from datetime import date, time
+from datetime import date, time, timedelta
 
 from flask import Blueprint, flash, render_template, request, redirect, url_for
 
@@ -15,6 +15,8 @@ bp = Blueprint("reservas", __name__, url_prefix="/reservar")
 ALFABETO = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 CANCELABLES = (EstadoTurno.PENDIENTE_SENA,)
 MAX_PENDIENTES = 2
+DIAS_CORTOS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"]
+DIAS_A_MOSTRAR = 7
 
 
 @bp.route("/cancelar", methods=["GET", "POST"])
@@ -60,6 +62,13 @@ def pendientes_de(telefono):
             Turno.estado == EstadoTurno.PENDIENTE_SENA,
         )
     )
+def etiqueta_dia(dia, hoy):
+    """'Hoy', 'Mañana' o 'Lun 22'."""
+    if dia == hoy:
+        return "Hoy"
+    if dia == hoy + timedelta(days=1):
+        return "Mañana"
+    return f"{DIAS_CORTOS[dia.weekday()]} {dia.day}"
 
 @bp.route("/")
 def elegir():
@@ -69,29 +78,26 @@ def elegir():
         .order_by(TipoCancha.nombre)
     ).all()
     hoy = ahora_local().date()
+    dias = [hoy + timedelta(days=i) for i in range(DIAS_A_MOSTRAR)]
 
-    fecha_txt = request.args.get("fecha", "")
+    # Tipo: el que pidió, si existe; si no, el primero
     tipo_id = request.args.get("tipo_id", type=int)
-    tipo = None
-    horas = None  # None = todavía no buscó
+    tipo = next((t for t in tipos if t.id == tipo_id), tipos[0] if tipos else None)
 
-    if fecha_txt and tipo_id:
-        try:
-            fecha = date.fromisoformat(fecha_txt)
-        except ValueError:
-            fecha = None
-        tipo = db.session.get(TipoCancha, tipo_id)
-        if fecha is None or fecha < hoy:
-            flash("Elegí una fecha válida, de hoy en adelante.")
-        elif tipo is None or tipo not in tipos:
-            flash("Ese tipo de cancha no está disponible.")
-        else:
-            horas = list(libres_por_tipo(tipo_id, fecha))
+    # Fecha: la que pidió, si está dentro de los días que mostramos; si no, hoy
+    try:
+        fecha = date.fromisoformat(request.args.get("fecha", ""))
+    except ValueError:
+        fecha = hoy
+    if fecha not in dias:
+        fecha = hoy
+
+    horas = list(libres_por_tipo(tipo.id, fecha)) if tipo else []
 
     return render_template(
         "reservas/elegir.html",
-        tipos=tipos, hoy=hoy, fecha=fecha_txt,
-        tipo_id=tipo_id, tipo=tipo, horas=horas,
+        tipos=tipos, tipo=tipo, fecha=fecha, horas=horas,
+        dias=[(d, etiqueta_dia(d, hoy)) for d in dias],
     )
 
 def leer_pedido(datos):
