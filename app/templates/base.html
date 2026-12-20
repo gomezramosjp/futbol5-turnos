@@ -4,6 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block titulo %}{{ config.NOMBRE_COMPLEJO }}{% endblock %}</title>
+    <link rel="icon" href="{{ url_for('static', filename='img/favicon.svg') }}" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/apple-touch-icon.png') }}">
+
+    <meta name="description" content="Reservá tu turno online en {{ config.NOMBRE_COMPLEJO }}.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="{{ config.NOMBRE_COMPLEJO }} · Reservá tu turno">
+    <meta property="og:description" content="Elegí día y horario en segundos. Sin llamadas, sin esperas.">
+    <meta property="og:url" content="{{ request.url_root }}">
+    <meta property="og:image" content="{{ url_for('static', filename='img/og-imagen.png', _external=True) }}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.green.min.css">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/estilos.css') }}">
     {% block estilos %}{% endblock %}

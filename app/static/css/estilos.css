@@ -422,14 +422,6 @@ body > main { flex: 1; }
   color: #6b7280;
 }
 
-.segmento .indicador {
-  background: #1f2937;
-}
-
-.segmento .pildora.activa {
-  color: #ffffff;
-}
-
 .pildoras {
   display: flex;
   gap: 0.5rem;
