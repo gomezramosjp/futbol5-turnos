@@ -1,11 +1,27 @@
 {% extends "base.html" %}
 {% block titulo %}Agenda - {{ config.NOMBRE_COMPLEJO }}{% endblock %}
 {% block contenido %}
+
+  {% macro info_turno(t) %}
+    <strong>{{ t.nombre_cliente }}</strong><br>
+    <small>{{ t.telefono_cliente }}</small>
+    <br><small><em>{{ t.estado.etiqueta }}</em></small>
+    <form method="post" action="{{ url_for('agenda.cambiar_estado', turno_id=t.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {% for e in transiciones[t.estado] %}
+        <button name="estado" value="{{ e.name }}"
+          {% if e.name == 'CANCELADO' %}class="secondary outline" onclick="return confirm('¿Cancelar este turno?')"{% endif %}>{{ e.etiqueta }}</button>
+      {% endfor %}
+    </form>
+  {% endmacro %}
+
   <h1>Agenda del {{ fecha.strftime("%d/%m/%Y") }}</h1>
   <form method="get">
     <fieldset role="group">
+      <a href="{{ url_for('agenda.ver', fecha=anterior.isoformat()) }}" role="button" class="secondary outline" aria-label="Día anterior">&lsaquo;</a>
       <input type="date" name="fecha" value="{{ fecha }}">
       <button type="submit">Ver</button>
+      <a href="{{ url_for('agenda.ver', fecha=siguiente.isoformat()) }}" role="button" class="secondary outline" aria-label="Día siguiente">&rsaquo;</a>
     </fieldset>
   </form>
 
@@ -18,7 +34,9 @@
     <span class="senado">Señado</span>
     <span class="pagado">Pagado</span>
   </p>
-  <div class="overflow-auto">
+
+  {# ---------- Vista COMPU: la tabla de siempre ---------- #}
+  <div class="overflow-auto agenda-escritorio">
   <table class="agenda">
     <thead>
       <tr>
@@ -33,26 +51,34 @@
         {% for c in canchas %}
           {% set t = ocupados.get((c.id, h)) %}
           <td class="{{ t.estado.value | lower if t else 'libre' }}">
-          {% if t %}
-            <strong>{{ t.nombre_cliente }}</strong><br>
-            <small>{{ t.telefono_cliente }}</small>
-            <br><small><em>{{ t.estado.etiqueta }}</em></small>
-            <form method="post" action="{{ url_for('agenda.cambiar_estado', turno_id=t.id) }}">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-              {% for e in transiciones[t.estado] %}
-                <button name="estado" value="{{ e.name }}"
-                  {% if e.name == 'CANCELADO' %}class="secondary outline" onclick="return confirm('¿Cancelar este turno?')"{% endif %}>{{ e.etiqueta }}                </button>
-              {% endfor %}
-            </form>
-          {% else %}
-            <small>Libre</small>
-          {% endif %}
+            {% if t %}{{ info_turno(t) }}{% else %}<small>Libre</small>{% endif %}
           </td>
         {% endfor %}
       </tr>
     {% endfor %}
     </tbody>
   </table>
+  </div>
+
+  {# ---------- Vista CELU: pestañas + lista ---------- #}
+  <div class="agenda-movil">
+    <div class="pestanas">
+      {% for c in canchas %}
+        <button type="button" class="pestana {{ 'activa' if loop.first }}" data-cancha="{{ c.id }}">{{ c.nombre }}</button>
+      {% endfor %}
+    </div>
+
+    {% for c in canchas %}
+      <div class="lista-cancha" data-cancha="{{ c.id }}" {% if not loop.first %}hidden{% endif %}>
+        {% for h in horas %}
+          {% set t = ocupados.get((c.id, h)) %}
+          <div class="fila-turno {{ t.estado.value | lower if t else 'libre' }}">
+            <span class="hora">{{ h.strftime("%H:%M") }}</span>
+            <div>{% if t %}{{ info_turno(t) }}{% else %}<small>Libre</small>{% endif %}</div>
+          </div>
+        {% endfor %}
+      </div>
+    {% endfor %}
   </div>
   {% endif %}
 {% endblock %}

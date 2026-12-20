@@ -1,4 +1,4 @@
-from datetime import date, time
+from datetime import date, time, timedelta
 
 from flask import Blueprint, render_template, request, flash, redirect, url_for
 from flask_login import login_required
@@ -35,8 +35,10 @@ def ver():
     )
     ocupados = {(t.cancha_id, t.hora_inicio): t for t in turnos}
 
-    return render_template("agenda/dia.html", fecha=fecha, canchas=canchas,
-                           horas=horas, ocupados=ocupados, transiciones=TRANSICIONES)
+    
+
+    return render_template("agenda/dia.html", fecha=fecha, canchas=canchas, anterior=fecha - timedelta(days=1),
+         siguiente=fecha + timedelta(days=1), horas=horas, ocupados=ocupados, transiciones=TRANSICIONES)
 
 TRANSICIONES = {
     EstadoTurno.PENDIENTE_SENA: [EstadoTurno.SENADO, EstadoTurno.PAGADO, EstadoTurno.CANCELADO],

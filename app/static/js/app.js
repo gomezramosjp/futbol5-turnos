@@ -37,3 +37,14 @@ if (botonMenu) {
     botonMenu.setAttribute("aria-expanded", abierto);
   });
 }
+document.querySelectorAll(".pestana").forEach(function (pestana) {
+  pestana.addEventListener("click", function () {
+    var id = pestana.dataset.cancha;
+    document.querySelectorAll(".pestana").forEach(function (p) {
+      p.classList.toggle("activa", p === pestana);
+    });
+    document.querySelectorAll(".lista-cancha").forEach(function (lista) {
+      lista.hidden = lista.dataset.cancha !== id;
+    });
+  });
+});

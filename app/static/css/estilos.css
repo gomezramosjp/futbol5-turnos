@@ -358,3 +358,67 @@ body > main { flex: 1; }
 
 .credito { font-size: 0.75rem; }
 .credito a { color: inherit; }
+
+
+.agenda-movil { display: none; }
+
+@media (max-width: 768px) {
+  .agenda-escritorio { display: none; }
+  .agenda-movil { display: block; }
+}
+
+/* Pestañas de canchas: se deslizan de costado si no entran */
+.pestanas {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding-bottom: 0.5rem;
+  margin-bottom: 1rem;
+}
+.pestanas button.pestana {
+  flex: 0 0 auto;
+  width: auto;
+  margin: 0;
+  padding: 0.4rem 1rem;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  background: #fff;
+  color: var(--pico-color);
+  border: 1px solid var(--pico-muted-border-color);
+}
+.pestanas button.pestana.activa {
+  background: var(--pico-primary);
+  border-color: var(--pico-primary);
+  color: #fff;
+}
+
+/* Cada hora es una tarjetita; toma el color del estado (y la barra) */
+.fila-turno {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  padding: 0.75rem 1rem;
+  margin-bottom: 0.5rem;
+  border: 1px solid var(--pico-muted-border-color);
+  border-radius: var(--pico-border-radius);
+}
+.fila-turno .hora {
+  font-family: "Oswald", sans-serif;
+  font-size: 1.1rem;
+  min-width: 3.5rem;
+}
+.fila-turno.libre {
+  color: var(--pico-muted-color);
+  padding-block: 0.4rem;
+}
+.fila-turno form { margin: 0; }
+.fila-turno button {
+  width: auto;
+  padding: 0.35rem 0.9rem;
+  font-size: 0.85rem;
+  margin: 0.5rem 0.3rem 0 0;
+}
+
+
+.credito { font-size: 0.75rem; }
+.credito a { color: inherit; }

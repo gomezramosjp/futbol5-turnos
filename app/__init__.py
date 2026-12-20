@@ -53,8 +53,10 @@ def create_app():
     from app.auth import bp as auth_bp
     from app.canchas import bp as canchas_bp
     from app.horarios import bp as horarios_bp
+    from app.tiempo import ahora_local
     from app.tipos import bp as tipos_bp
     from app.reservas import bp as reservas_bp
+
 
     app.register_blueprint(agenda_bp)
     app.register_blueprint(auth_bp)
@@ -75,6 +77,6 @@ def create_app():
 
     @app.context_processor
     def datos_globales():
-        return {"anio": date.today().year}
+        return {"anio": ahora_local().year}
 
     return app
