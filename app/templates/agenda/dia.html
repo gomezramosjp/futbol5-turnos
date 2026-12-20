@@ -16,15 +16,13 @@
   {% endmacro %}
 
   <h1>Agenda del {{ fecha.strftime("%d/%m/%Y") }}</h1>
-  <form method="get">
-    <fieldset role="group">
+   <form method="get">
+    <fieldset role="group" class="navegar-fecha">
       <a href="{{ url_for('agenda.ver', fecha=anterior.isoformat()) }}" role="button" class="secondary outline" aria-label="Día anterior">&lsaquo;</a>
-      <input type="date" name="fecha" value="{{ fecha }}">
-      <button type="submit">Ver</button>
+      <input type="date" name="fecha" value="{{ fecha }}" onchange="this.form.submit()">
       <a href="{{ url_for('agenda.ver', fecha=siguiente.isoformat()) }}" role="button" class="secondary outline" aria-label="Día siguiente">&rsaquo;</a>
     </fieldset>
   </form>
-
   {% if not horas %}
     <p>Ese día el complejo está cerrado.</p>
   {% else %}

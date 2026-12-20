@@ -379,13 +379,28 @@ body > main { flex: 1; }
   border-radius: 999px;
   font-size: 0.9rem;
   background: #fff;
-  color: var(--pico-color);
+    color: #374151;
   border: 1px solid var(--pico-muted-border-color);
+}
+.pestanas button.pestana:hover {
+  transform: none;
+  box-shadow: none;
 }
 .pestanas button.pestana.activa {
   background: var(--pico-primary);
   border-color: var(--pico-primary);
   color: #fff;
+}
+
+.navegar-fecha a {
+  flex: 0 0 auto;
+  padding-inline: 1.1rem;
+}
+.navegar-fecha input { min-width: 0; }
+
+@media (max-width: 768px) {
+  h1 { font-size: 1.6rem; }
+  .leyenda { display: none; }
 }
 
 /* Cada hora es una tarjetita; toma el color del estado (y la barra) */
