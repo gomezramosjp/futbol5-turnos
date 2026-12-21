@@ -3,7 +3,7 @@
 {% block contenido %}
     {% macro info_turno(t) %}
   <button type="button" class="celda-turno" data-dialogo="turno-{{ t.id }}">
-    <strong>{{ t.nombre_cliente }}</strong>
+    <strong>{{ t.nombre_cliente }}</strong>{% if t.turno_fijo_id %} <span class="marca-fijo">Fijo</span>{% endif %}
     <small>{{ t.telefono_cliente }}</small>
     <small><em>{{ t.estado.etiqueta }}</em>{% if t.monto_pagado and t.resta %} · resta {{ t.resta | pesos }}{% endif %}</small>
   </button>
@@ -99,6 +99,10 @@
       {{ t.estado.etiqueta }} · Precio {{ t.precio | pesos }} · Pagó {{ t.monto_pagado | pesos }}
       {% if t.resta %} · <strong>Resta {{ t.resta | pesos }}</strong>{% endif %}
     </p>
+        {% if t.turno_fijo_id %}
+    <p><small>🔁 Turno fijo semanal. Si lo cancelás, se cancela <strong>solo esta semana</strong>.
+      Para darlo de baja del todo, andá a <a href="{{ url_for('fijos.listar') }}">Fijos</a>.</small></p>
+    {% endif %}
 
     {% if t.resta %}
     <form method="post" action="{{ url_for('agenda.registrar_pago', turno_id=t.id) }}">

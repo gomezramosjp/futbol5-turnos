@@ -658,3 +658,16 @@ dialog form:not(.acciones) button { background: #374151; border-color: #374151; 
 .corregir         { margin-top: 1rem; font-size: 0.9rem; text-align: left; }
 .corregir summary { color: var(--pico-muted-color); cursor: pointer; }
 .corregir form    { margin-top: 0.75rem; }
+
+.marca-fijo {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  background: #7c3aed;
+  color: #fff;
+  vertical-align: middle;
+  align-self: flex-start;
+  width: fit-content;
+}
