@@ -48,6 +48,16 @@ def pago_aprobado(turno):
             return pago
     return None
 
+def link_vigente(turno):
+    """Si la orden anterior sigue esperando el pago, devuelve su link."""
+    if not turno.mp_order_id:
+        return None
+    sdk = mercadopago.SDK(current_app.config["MP_ACCESS_TOKEN"])
+    orden = sdk.order().get(turno.mp_order_id)["response"]
+    if orden.get("status") in ("created", "action_required"):
+        return orden.get("checkout_url")   # None si MP no lo devuelve
+    return None
+
 def confirmar_pago(turno):
     """Pregunta a MP si la orden está pagada. Si lo está, registra la seña."""
     if not turno.mp_order_id or turno.estado != EstadoTurno.PENDIENTE_SENA:

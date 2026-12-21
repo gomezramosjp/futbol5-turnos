@@ -6,7 +6,7 @@ from app import db, limiter
 from app.disponibilidad import horas_disponibles,  libres_por_tipo, cancelar_vencidos
 from app.models import Cancha, Turno, EstadoTurno, TipoCancha
 from app.tiempo import ahora_local, turno_empezado
-from app.pagos import crear_link_pago
+from app.pagos import crear_link_pago, link_vigente
 from app.validaciones import limpiar_nombre, limpiar_telefono
 from app.pagos import confirmar_pago
 from app.codigos import generar_codigo
@@ -134,7 +134,7 @@ def turno_previo(args):
         return None
     turno = db.session.scalar(db.select(Turno).where(Turno.codigo_reserva == codigo))
     if (turno is None
-            or turno.estado != EstadoTurno.PENDIENTE_SENA
+            or turno.estado == EstadoTurno.CANCELADO
             or turno.fecha.isoformat() != args.get("fecha")
             or turno.hora_inicio.strftime("%H:%M") != args.get("hora")
             or db.session.get(Cancha, turno.cancha_id).tipo_id != args.get("tipo_id", type=int)):
@@ -147,7 +147,7 @@ def nuevo():
     previo = turno_previo(request.args)
     if previo:
         datos = leer_datos(request.form) if request.method == "POST" else None
-        if datos:   # volvió con "atrás" y reenvió: usamos los datos nuevos, sin crear otra
+        if datos and previo.estado == EstadoTurno.PENDIENTE_SENA:
             previo.nombre_cliente, previo.telefono_cliente = datos
             db.session.commit()
             flash("Ya tenías este turno apartado: actualizamos tus datos.")
@@ -218,11 +218,14 @@ def estado(codigo):
 @bp.route("/pagar/<codigo>")
 def pagar(codigo):
     turno = db.first_or_404(db.select(Turno).where(Turno.codigo_reserva == codigo))
+    confirmar_pago(turno)          # primero preguntamos a MP si ya pagó
     if turno.estado != EstadoTurno.PENDIENTE_SENA:
         flash("Esta reserva ya no está pendiente de seña.")
         return redirect(url_for("reservas.confirmado", codigo=codigo))
-    cancha = db.session.get(Cancha, turno.cancha_id)
-    orden_id, link = crear_link_pago(turno, cancha, turno.monto_sena)
-    turno.mp_order_id = orden_id
-    db.session.commit()
+    link = link_vigente(turno)     # si ya hay una orden sin pagar, la reusamos
+    if not link:
+        cancha = db.session.get(Cancha, turno.cancha_id)
+        orden_id, link = crear_link_pago(turno, cancha, turno.monto_sena)
+        turno.mp_order_id = orden_id
+        db.session.commit()
     return redirect(link)
