@@ -4,11 +4,11 @@ Aplicación web para reservar canchas de fútbol 5, fútbol 7 o pádel. El clien
 
 **[Ver la demo](https://futbol5-turnos.onrender.com)** (está en un servidor gratuito: la primera carga puede tardar cerca de un minuto; los pagos están en modo de prueba)
 
-<!-- Capturas: guardalas en docs/capturas/ y descomentá esta tabla.
-| Reserva | Agenda | Métricas |
-|---|---|---|
-| ![Reserva](docs/capturas/reserva.png) | ![Agenda](docs/capturas/agenda.png) | ![Métricas](docs/capturas/metricas.png) |
--->
+| Reserva | Seña con Mercado Pago |
+|---|---|
+| ![Reserva](docs/capturas/reserva.png) | ![Turno apartado, con la cuenta regresiva para pagar la seña](docs/capturas/ticket.png) |
+| **Agenda** | **Métricas** |
+| ![Agenda](docs/capturas/agenda.png) | ![Métricas](docs/capturas/metricas.png) |
 
 ## Funcionalidades
 
