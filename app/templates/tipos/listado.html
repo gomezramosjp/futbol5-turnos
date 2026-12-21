@@ -9,7 +9,7 @@
   {% if tipos %}
   <article>
   <div class="overflow-auto">
-  <table class="striped">
+ <table class="striped tabla-movil">
     <thead>
       <tr><th>Tipo</th><th>Precio</th><th>Con luz</th><th>Seña</th><th></th></tr>
     </thead>
@@ -17,15 +17,15 @@
     {% for t in tipos %}
       <tr>
         <td><strong>{{ t.nombre }}</strong></td>
-        <td>{{ t.precio_hora | pesos }}</td>
-        <td>
-          {% if t.hora_luz is not none %}
-            {{ t.precio_luz | pesos }} desde las {{ t.hora_luz }} h
-          {% else %}
-            Mismo precio
-          {% endif %}
+        <td data-label="Precio">{{ t.precio_hora | pesos }}</td>
+        <td><td data-label="Con luz">
+            {% if t.hora_luz is not none %}
+                {{ t.precio_luz | pesos }} desde las {{ t.hora_luz }} h
+            {% else %}
+                Mismo precio
+            {% endif %}</td>         
         </td>
-        <td>{{ t.monto_sena | pesos }}</td>
+        <td data-label="Seña">{{ t.monto_sena | pesos }}</td>
         <td>
           <div class="acciones">
             <a href="{{ url_for('tipos.editar', id=t.id) }}" role="button" class="outline">Editar</a>

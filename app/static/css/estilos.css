@@ -660,14 +660,46 @@ dialog form:not(.acciones) button { background: #374151; border-color: #374151; 
 .corregir form    { margin-top: 0.75rem; }
 
 .marca-fijo {
+  background: #374151;
   display: inline-block;
   font-size: 0.7rem;
   font-weight: 600;
   padding: 0 0.4rem;
   border-radius: 999px;
-  background: #7c3aed;
   color: #fff;
   vertical-align: middle;
   align-self: flex-start;
   width: fit-content;
+}
+
+/* ---------- Tablas del admin: en el celu cada fila es una tarjeta ---------- */
+@media (max-width: 768px) {
+  .tabla-movil thead { display: none; }              /* los títulos ya no hacen falta */
+  .tabla-movil, .tabla-movil tbody { display: block; }
+  .tabla-movil tr {
+    display: flex;                                   /* la fila pasa a ser una cajita flexible */
+    flex-wrap: wrap;                                 /* lo que no entra baja a otra línea */
+    align-items: center;
+    gap: 0.25rem 1rem;
+    padding: 0.9rem 0;
+    border-bottom: 1px solid var(--pico-muted-border-color);
+  }
+  .tabla-movil tr:last-child { border-bottom: 0; }
+  .tabla-movil td {
+    display: block;
+    padding: 0;
+    border: 0;
+    background: none !important;                     /* saca el rayado de .striped */
+  }
+  .tabla-movil td:first-child { flex-basis: 100%; font-size: 1.05rem; }  /* título arriba */
+  .tabla-movil td:last-child  { flex-basis: 100%; margin-top: 0.5rem; }  /* botones abajo */
+  .tabla-movil td[data-label]::before {              /* etiqueta chiquita gris, si la celda la tiene */
+    content: attr(data-label) " ";
+    color: var(--pico-muted-color);
+    font-size: 0.85rem;
+  }
+  .tabla-movil .acciones { justify-content: flex-start; }
+  .tabla-movil .acciones > * { flex: 1 1 0; }        /* botones del mismo ancho */
+  .tabla-movil .acciones button,
+  .tabla-movil .acciones [role="button"] { width: 100%; padding-block: 0.5rem; }
 }

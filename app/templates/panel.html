@@ -5,7 +5,13 @@
 <style>
   /* 3 tarjetas por fila; en el celu, una abajo de la otra */
   .panel-tarjetas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
-  @media (max-width: 768px) { .panel-tarjetas { grid-template-columns: 1fr; } }
+    @media (max-width: 768px) {
+    .panel-tarjetas { grid-template-columns: 1fr 1fr; gap: .75rem; }
+    .panel-tarjetas article { padding: 1rem; }
+    .panel-tarjetas article p { display: none; }
+    .panel-tarjetas article h3 { font-size: 1.1rem; margin-bottom: .75rem; }
+    .panel-tarjetas article [role="button"] { align-self: stretch; padding: .5rem; }
+  }
 
   /* Cada tarjeta es una columna; el botón se empuja al fondo con margin-top: auto */
   .panel-tarjetas article { display: flex; flex-direction: column; margin: 0; }
@@ -24,32 +30,32 @@
     <article>
       <h3>Fijos</h3>
       <p>Turnos que se repiten cada semana.</p>
-      <a role="button" class="secondary" href="{{ url_for('fijos.listar') }}">Gestionar</a>
+      <a role="button" class="outline" href="{{ url_for('fijos.listar') }}">Gestionar</a>
     </article>
     <article>
       <h3>Precios</h3>
       <p>Tipos de cancha, precio y seña.</p>
-      <a role="button" class="secondary" href="{{ url_for('tipos.listar') }}">Gestionar</a>
+      <a role="button" class="outline" href="{{ url_for('tipos.listar') }}">Gestionar</a>
     </article>
     <article>
       <h3>Canchas</h3>
       <p>Alta y baja de canchas.</p>
-      <a role="button" class="secondary" href="{{ url_for('canchas.listar') }}">Gestionar</a>
+      <a role="button" class="outline" href="{{ url_for('canchas.listar') }}">Gestionar</a>
     </article>
     <article>
       <h3>Horarios</h3>
       <p>Días y horas de atención.</p>
-      <a role="button" class="secondary" href="{{ url_for('horarios.listar') }}">Gestionar</a>
+      <a role="button" class="outline" href="{{ url_for('horarios.listar') }}">Gestionar</a>
     </article>
     <article>
       <h3>QR</h3>
       <p>Cartel para que reserven desde el celu.</p>
-      <a role="button" class="secondary" href="{{ url_for('auth.qr') }}">Ver QR</a>
+      <a role="button" class="outline" href="{{ url_for('auth.qr') }}">Ver QR</a>
     </article>
     <article>
       <h3>Métricas</h3>
       <p>Cobros, ocupación y cancelados del mes.</p>
-      <a role="button" class="secondary" href="{{ url_for('metricas.ver') }}">Ver métricas</a>
+      <a role="button" class="outline" href="{{ url_for('metricas.ver') }}">Ver métricas</a>
     </article>
   </div>
 {% endblock %}

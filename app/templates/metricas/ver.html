@@ -6,7 +6,12 @@
   .mes-nav { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-bottom: 1rem; }
   .mes-nav h2 { margin: 0; min-width: 11rem; text-align: center; }
   .numeros { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
-  @media (max-width: 768px) { .numeros { grid-template-columns: repeat(2, 1fr); } }
+   @media (max-width: 768px) {
+    .numeros { grid-template-columns: repeat(2, 1fr); gap: .75rem; }
+    .numeros article { min-width: 0; padding: .9rem; }
+    .numeros .valor { font-size: 1.35rem; }
+    .fila-barra { grid-template-columns: 5.5rem 1fr auto; gap: .5rem; }
+  }
   .numeros article { margin: 0; }
   .numeros .valor { font-size: 1.8rem; font-weight: 700; display: block; }
   .numeros { margin-bottom: 1.5rem; }
