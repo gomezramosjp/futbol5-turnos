@@ -57,5 +57,10 @@
       <p>Cobros, ocupación y cancelados del mes.</p>
       <a role="button" class="outline" href="{{ url_for('metricas.ver') }}">Ver métricas</a>
     </article>
-  </div>
+      <article>
+      <h3>Contraseña</h3>
+      <p>Cambiá la clave con la que entrás.</p>
+      <a role="button" class="outline" href="{{ url_for('auth.cambiar_password') }}">Cambiar</a>
+    </article>
+</div>
 {% endblock %}

@@ -45,11 +45,12 @@ def create_app():
     csrf.init_app(app)
     limiter.init_app(app)
 
+
     @app.errorhandler(429)
     def demasiados_pedidos(e):
-        if request.endpoint == "auth.login":
+        if request.endpoint in ("auth.login", "auth.cambiar_password"):
             flash("Demasiados intentos. Esperá un minuto y probá de nuevo.")
-            return redirect(url_for("auth.login"))
+            return redirect(url_for(request.endpoint))
         flash("Hiciste muchas reservas seguidas. Probá de nuevo más tarde.")
         return redirect(url_for("reservas.elegir"))
 
