@@ -1,9 +1,10 @@
-document.querySelectorAll('input[type="date"]').forEach(function (input) {
-  input.addEventListener("click", function () {
-    if (input.showPicker) {
-      input.showPicker();
-    }
-  });
+// OJO: en la agenda, parte de la página se reemplaza con fetch.
+// Por eso los clics se escuchan en "document" (delegación):
+// así funcionan también con los botones nuevos que llegan.
+ 
+document.addEventListener("click", function (evento) {
+  var input = evento.target.closest('input[type="date"]');
+  if (input && input.showPicker) input.showPicker();
 });
 // Al enviar: el botón muestra la ruedita de Pico y no se puede volver a tocar
 document.querySelectorAll("form.con-envio").forEach(function (form) {
@@ -21,7 +22,7 @@ window.addEventListener("pageshow", function (evento) {
     boton.disabled = false;
   });
 });
-
+ 
 var botonMenu = document.querySelector(".boton-menu");
 if (botonMenu) {
   botonMenu.addEventListener("click", function () {
@@ -29,15 +30,15 @@ if (botonMenu) {
     botonMenu.setAttribute("aria-expanded", abierto);
   });
 }
-document.querySelectorAll(".pestana").forEach(function (pestana) {
-  pestana.addEventListener("click", function () {
-    var id = pestana.dataset.cancha;
-    document.querySelectorAll(".pestana").forEach(function (p) {
-      p.classList.toggle("activa", p === pestana);
-    });
-    document.querySelectorAll(".lista-cancha").forEach(function (lista) {
-      lista.hidden = lista.dataset.cancha !== id;
-    });
+document.addEventListener("click", function (evento) {
+  var pestana = evento.target.closest(".pestana");
+  if (!pestana) return;
+  var id = pestana.dataset.cancha;
+  document.querySelectorAll(".pestana").forEach(function (p) {
+    p.classList.toggle("activa", p === pestana);
+  });
+  document.querySelectorAll(".lista-cancha").forEach(function (lista) {
+    lista.hidden = lista.dataset.cancha !== id;
   });
 });
 function moverIndicador(fila, animar) {
@@ -50,23 +51,23 @@ function moverIndicador(fila, animar) {
   indicador.style.width = activa.offsetWidth + "px";
   indicador.style.height = activa.offsetHeight + "px";
 }
-
+ 
 var filasPildoras = document.querySelectorAll(".pildoras");
 var ultimoPedido = 0;
-
+ 
 filasPildoras.forEach(function (fila) {
   moverIndicador(fila, false);
-
+ 
   fila.addEventListener("click", async function (evento) {
     var link = evento.target.closest(".pildora");
     if (!link || link.classList.contains("activa")) return;
     evento.preventDefault();
-
+ 
     // 1) Marcar la nueva y deslizar el indicador
     fila.querySelector(".pildora.activa").classList.remove("activa");
     link.classList.add("activa");
     moverIndicador(fila, true);
-
+ 
     // 2) Las píldoras de la OTRA fila pasan a llevar el dato nuevo
     var param = fila.dataset.param;
     var valor = new URL(link.href).searchParams.get(param);
@@ -78,12 +79,14 @@ filasPildoras.forEach(function (fila) {
         a.href = url;
       });
     });
-
+ 
     // 3) La barra de direcciones muestra la elección (sin recargar)
     history.replaceState(null, "", link.href);
-
-    // 4) Pedir la página nueva y cambiar solo los horarios
-    var zona = document.querySelector("#zona-horarios");
+ 
+    // 4) Pedir la página nueva y cambiar solo la zona
+    //    (en la reserva: #zona-horarios; en la agenda: la que diga data-zona)
+    var selector = fila.dataset.zona || "#zona-horarios";
+    var zona = document.querySelector(selector);
     var pedido = ++ultimoPedido;
     var aviso = setTimeout(function () { zona.classList.add("cargando"); }, 200);
     try {
@@ -91,7 +94,7 @@ filasPildoras.forEach(function (fila) {
       var html = await respuesta.text();
       if (pedido !== ultimoPedido) return;  // ya tocó otra píldora
       var nuevo = new DOMParser().parseFromString(html, "text/html");
-      zona.replaceWith(nuevo.querySelector("#zona-horarios"));
+      zona.replaceWith(nuevo.querySelector(selector));
     } catch (error) {
       window.location.href = link.href;     // si falla, recarga normal
     } finally {
@@ -99,11 +102,11 @@ filasPildoras.forEach(function (fila) {
     }
   });
 });
-
+ 
 window.addEventListener("resize", function () {
   filasPildoras.forEach(function (fila) { moverIndicador(fila, false); });
 });
-
+ 
 document.querySelectorAll(".cuenta-regresiva").forEach(function (caja) {
   var vence = new Date(caja.dataset.vence);
   var reloj;
@@ -133,40 +136,36 @@ if (ticketPendiente) {
     }
   }, 15000);
 }
-document.querySelectorAll("[data-dialogo]").forEach(function (boton) {
-  boton.addEventListener("click", function () {
-    document.getElementById(boton.dataset.dialogo).showModal();
-  });
-});
-document.querySelectorAll("dialog").forEach(function (ventana) {
-  ventana.addEventListener("click", function (evento) {
-    if (evento.target === ventana) ventana.close();   // click afuera = cerrar
-  });
-});
-document.querySelectorAll("[data-cerrar]").forEach(function (boton) {
-  boton.addEventListener("click", function () { boton.closest("dialog").close(); });
+document.addEventListener("click", function (evento) {
+  var boton = evento.target.closest("[data-dialogo]");
+  if (boton) document.getElementById(boton.dataset.dialogo).showModal();
+ 
+  var cerrar = evento.target.closest("[data-cerrar]");
+  if (cerrar) cerrar.closest("dialog").close();
+ 
+  // click afuera = cerrar (el clic "cae" en el <dialog> mismo)
+  if (evento.target.tagName === "DIALOG") evento.target.close();
 });
 var aAbrir = document.querySelector("[data-abrir]");
 if (aAbrir) {
   var ventana = document.getElementById(aAbrir.dataset.abrir);
   if (ventana) ventana.showModal();
 }
-
-var dialogoNuevo = document.getElementById("nuevo-turno");
-if (dialogoNuevo) {
+ 
+document.addEventListener("click", function (evento) {
+  var celda = evento.target.closest("[data-nuevo]");
+  if (!celda) return;
+  // Lo buscamos acá adentro: si la zona se reemplazó, es un diálogo nuevo
+  var dialogoNuevo = document.getElementById("nuevo-turno");
   var formNuevo = dialogoNuevo.querySelector("form");
-  document.querySelectorAll("[data-nuevo]").forEach(function (celda) {
-    celda.addEventListener("click", function () {
-      formNuevo.reset();                              // limpia lo del turno anterior
-      formNuevo.cancha_id.value = celda.dataset.cancha;
-      formNuevo.hora.value = celda.dataset.hora;
-      document.getElementById("nuevo-titulo").textContent =
-        celda.dataset.canchaNombre + " · " + celda.dataset.hora + " hs";
-      dialogoNuevo.showModal();
-      formNuevo.nombre.focus();
-    });
-  });
-}
+  formNuevo.reset();                              // limpia lo del turno anterior
+  formNuevo.cancha_id.value = celda.dataset.cancha;
+  formNuevo.hora.value = celda.dataset.hora;
+  document.getElementById("nuevo-titulo").textContent =
+    celda.dataset.canchaNombre + " · " + celda.dataset.hora + " hs";
+  dialogoNuevo.showModal();
+  formNuevo.nombre.focus();
+});
 // Si volvés con "atrás", el navegador muestra una copia vieja: la recargamos
 window.addEventListener("pageshow", function (evento) {
   if (evento.persisted && document.querySelector(".ticket")) location.reload();

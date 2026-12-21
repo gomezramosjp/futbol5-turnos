@@ -487,8 +487,8 @@ body > main { flex: 1; }
 .dias .pildora.activa { color: #ffffff; }
  
 /* Si el servidor tarda, los horarios se atenúan */
-#zona-horarios { transition: opacity 0.15s; }
-#zona-horarios.cargando { opacity: 0.4; }
+#zona-horarios, #zona-agenda { transition: opacity 0.15s; }
+#zona-horarios.cargando, #zona-agenda.cargando { opacity: 0.4; }
 #zona-horarios + p { margin-top: 1.5rem; }
  
 /* ---------- Ticket ---------- */

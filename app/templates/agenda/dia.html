@@ -18,15 +18,30 @@
   <input type="search" name="q" placeholder="Código, nombre o teléfono" aria-label="Buscar turno">
   <button>Buscar</button>
     </form>
+ 
+  {# Píldoras de tipo: solo si hay más de uno. data-zona = lo que el JS reemplaza #}
+  {% if tipos | length > 1 %}
+    <div class="pildoras segmento" data-param="tipo_id" data-zona="#zona-agenda">
+      <span class="indicador"></span>
+      {% for t in tipos %}
+        <a href="{{ url_for('agenda.ver', tipo_id=t.id, fecha=fecha.isoformat()) }}"
+           class="pildora {% if t == tipo %}activa{% endif %}">{{ t.nombre }}</a>
+      {% endfor %}
+    </div>
+  {% endif %}
+ 
+  {# Desde acá hasta el final cambia al tocar otro tipo #}
+  <div id="zona-agenda">
    <form method="get">
+    {% if tipo %}<input type="hidden" name="tipo_id" value="{{ tipo.id }}">{% endif %}
     <fieldset role="group" class="navegar-fecha">
-      <a href="{{ url_for('agenda.ver', fecha=anterior.isoformat()) }}" role="button" class="secondary outline" aria-label="Día anterior">&lsaquo;</a>
+      <a href="{{ url_for('agenda.ver', fecha=anterior.isoformat(), tipo_id=tipo.id if tipo else None) }}" role="button" class="secondary outline" aria-label="Día anterior">&lsaquo;</a>
       {% set dias = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"] %}
         <label class="selector-fecha">
         <span>📅 {{ dias[fecha.weekday()] }} {{ fecha.strftime("%d/%m/%Y") }}</span>
         <input type="date" name="fecha" value="{{ fecha }}" onchange="this.form.submit()" aria-label="Elegir fecha">
         </label>
-      <a href="{{ url_for('agenda.ver', fecha=siguiente.isoformat()) }}" role="button" class="secondary outline" aria-label="Día siguiente">&rsaquo;</a>
+      <a href="{{ url_for('agenda.ver', fecha=siguiente.isoformat(), tipo_id=tipo.id if tipo else None) }}" role="button" class="secondary outline" aria-label="Día siguiente">&rsaquo;</a>
     </fieldset>
   </form>
   {% if not horas %}
@@ -39,7 +54,7 @@
     <span class="senado">Señado</span>
     <span class="pagado">Pagado</span>
   </p>
-
+ 
   {# ---------- Vista COMPU: la tabla de siempre ---------- #}
   <div class="overflow-auto agenda-escritorio">
   <table class="agenda">
@@ -64,7 +79,7 @@
     </tbody>
   </table>
   </div>
-
+ 
   {# ---------- Vista CELU: pestañas + lista ---------- #}
   <div class="agenda-movil">
     <div class="pestanas">
@@ -72,7 +87,7 @@
         <button type="button" class="pestana {{ 'activa' if loop.first }}" data-cancha="{{ c.id }}">{{ c.nombre }}</button>
       {% endfor %}
     </div>
-
+ 
     {% for c in canchas %}
       <div class="lista-cancha" data-cancha="{{ c.id }}" {% if not loop.first %}hidden{% endif %}>
         {% for h in horas %}
@@ -93,7 +108,7 @@
       <button type="button" aria-label="Cerrar" rel="prev" data-cerrar></button>
       <strong>{{ t.nombre_cliente }}</strong> · {{ t.hora_inicio.strftime("%H:%M") }} hs
     </header>
-
+ 
     <p>
       <a href="https://wa.me/549{{ t.telefono_cliente }}" target="_blank" rel="noopener">{{ t.telefono_cliente }} (WhatsApp)</a><br>
       {{ t.estado.etiqueta }} · Precio {{ t.precio | pesos }} · Pagó {{ t.monto_pagado | pesos }}
@@ -103,7 +118,7 @@
     <p><small>🔁 Turno fijo semanal. Si lo cancelás, se cancela <strong>solo esta semana</strong>.
       Para darlo de baja del todo, andá a <a href="{{ url_for('fijos.listar') }}">Fijos</a>.</small></p>
     {% endif %}
-
+ 
     {% if t.resta %}
     <form method="post" action="{{ url_for('agenda.registrar_pago', turno_id=t.id) }}">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -113,7 +128,7 @@
       </fieldset>
     </form>
     {% endif %}
-
+ 
     <form method="post" action="{{ url_for('agenda.cambiar_estado', turno_id=t.id) }}" class="acciones">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
        {% set textos = {
@@ -156,4 +171,5 @@
     </form>
   </article>
 </dialog>
+  </div>{# fin de #zona-agenda #}
 {% endblock %}
