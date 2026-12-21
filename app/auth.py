@@ -3,12 +3,15 @@ from markupsafe import Markup
 from flask import Blueprint, flash, redirect, render_template, request, url_for
 from flask_login import login_required, login_user, logout_user
 from werkzeug.security import check_password_hash
-from app import db
+from app import db, limiter
 from app.models import Administrador
 
 bp = Blueprint("auth", __name__)
 
+
+
 @bp.route("/login", methods=["GET", "POST"])
+@limiter.limit("5 per minute", methods=["POST"])
 def login():
     if request.method == "POST":
         usuario = request.form["usuario"]

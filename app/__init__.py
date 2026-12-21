@@ -1,7 +1,7 @@
 import os
 
 from dotenv import load_dotenv
-from flask import Flask, flash, redirect, url_for
+from flask import Flask, flash, redirect, url_for, request
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 from flask_login import LoginManager
@@ -47,6 +47,9 @@ def create_app():
 
     @app.errorhandler(429)
     def demasiados_pedidos(e):
+        if request.endpoint == "auth.login":
+            flash("Demasiados intentos. Esperá un minuto y probá de nuevo.")
+            return redirect(url_for("auth.login"))
         flash("Hiciste muchas reservas seguidas. Probá de nuevo más tarde.")
         return redirect(url_for("reservas.elegir"))
 
