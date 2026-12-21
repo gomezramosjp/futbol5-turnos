@@ -1,3 +1,5 @@
+import segno
+from markupsafe import Markup
 from flask import Blueprint, flash, redirect, render_template, request, url_for
 from flask_login import login_required, login_user, logout_user
 from werkzeug.security import check_password_hash
@@ -28,3 +30,11 @@ def logout():
 @login_required
 def panel():
     return render_template("panel.html")
+
+@bp.route("/admin/qr")
+@login_required
+def qr():
+    url = url_for("reservas.elegir", _external=True)
+    codigo = segno.make(url, error="m")
+    svg = codigo.svg_inline(scale=8, border=2, dark="#1f2937", omitsize=True)
+    return render_template("qr.html", url=url, svg=Markup(svg))

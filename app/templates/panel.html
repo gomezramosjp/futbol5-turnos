@@ -1,22 +1,50 @@
 {% extends "base.html" %}
 {% block titulo %}Panel - {{ config.NOMBRE_COMPLEJO }}{% endblock %}
+
+{% block estilos %}
+<style>
+  /* 3 tarjetas por fila; en el celu, una abajo de la otra */
+  .panel-tarjetas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
+  @media (max-width: 768px) { .panel-tarjetas { grid-template-columns: 1fr; } }
+
+  /* Cada tarjeta es una columna; el botón se empuja al fondo con margin-top: auto */
+  .panel-tarjetas article { display: flex; flex-direction: column; margin: 0; }
+  .panel-tarjetas article [role="button"] { margin-top: auto; align-self: flex-start; }
+</style>
+{% endblock %}
+
 {% block contenido %}
   <h1>Panel del administrador</h1>
-  <div class="grid">
+  <div class="panel-tarjetas">
     <article>
       <h3>Agenda</h3>
       <p>Turnos del día y cambio de estado.</p>
       <a role="button" href="{{ url_for('agenda.ver') }}">Ver agenda</a>
     </article>
     <article>
+      <h3>Fijos</h3>
+      <p>Turnos que se repiten cada semana.</p>
+      <a role="button" class="secondary" href="{{ url_for('fijos.listar') }}">Gestionar</a>
+    </article>
+    <article>
+      <h3>Precios</h3>
+      <p>Tipos de cancha, precio y seña.</p>
+      <a role="button" class="secondary" href="{{ url_for('tipos.listar') }}">Gestionar</a>
+    </article>
+    <article>
       <h3>Canchas</h3>
-      <p>Alta, precios y señas.</p>
+      <p>Alta y baja de canchas.</p>
       <a role="button" class="secondary" href="{{ url_for('canchas.listar') }}">Gestionar</a>
     </article>
     <article>
       <h3>Horarios</h3>
       <p>Días y horas de atención.</p>
       <a role="button" class="secondary" href="{{ url_for('horarios.listar') }}">Gestionar</a>
+    </article>
+    <article>
+      <h3>QR</h3>
+      <p>Cartel para que reserven desde el celu.</p>
+      <a role="button" class="secondary" href="{{ url_for('auth.qr') }}">Ver QR</a>
     </article>
   </div>
 {% endblock %}

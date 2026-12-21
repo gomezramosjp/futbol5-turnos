@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block titulo %}QR del mostrador - {{ config.NOMBRE_COMPLEJO }}{% endblock %}
+
+{% block estilos %}
+<style>
+  .cartel-qr { max-width: 420px; margin: 0 auto; padding: 2rem;
+               text-align: center; background: #fff;
+               border: 2px solid #1f2937; border-radius: 16px; }
+  .cartel-qr h2 { font-family: "Oswald", sans-serif; margin-bottom: .25rem; }
+  .cartel-qr svg { width: 100%; height: auto; }
+  .cartel-qr .url { font-size: .85rem; color: #6b7280; word-break: break-all; }
+
+  /* Solo al imprimir: se ve el cartel y nada más */
+  @media print {
+    nav, footer, .no-imprimir { display: none !important; }
+    body { background: #fff; }
+    .cartel-qr { margin-top: 2cm; }
+  }
+</style>
+{% endblock %}
+
+{% block contenido %}
+  <div class="no-imprimir">
+    <h1>QR del mostrador</h1>
+    <p>Imprimilo y pegalo en el mostrador o en la puerta.</p>
+    <button type="button" onclick="window.print()">Imprimir</button>
+  </div>
+
+  <div class="cartel-qr">
+    <h2>{{ config.NOMBRE_COMPLEJO }}</h2>
+    <p><strong>Escaneá y reservá tu turno</strong></p>
+    {{ svg }}
+    <p class="url">{{ url }}</p>
+  </div>
+{% endblock %}
