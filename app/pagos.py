@@ -39,6 +39,14 @@ def crear_link_pago(turno, cancha, monto):
     orden = respuesta["response"]
     return orden["id"], orden["checkout_url"]
     
+def pago_aprobado(turno):
+    """Busca en MP un pago aprobado con el código de la reserva (o None)."""
+    sdk = mercadopago.SDK(current_app.config["MP_ACCESS_TOKEN"])
+    busqueda = sdk.payment().search({"external_reference": turno.codigo_reserva})
+    for pago in busqueda["response"].get("results", []):
+        if pago.get("status") == "approved":
+            return pago
+    return None
 
 def confirmar_pago(turno):
     """Pregunta a MP si la orden está pagada. Si lo está, registra la seña."""
@@ -48,8 +56,14 @@ def confirmar_pago(turno):
     orden = sdk.order().get(turno.mp_order_id)["response"]
     pagada = (orden.get("status") == "processed"
               and orden.get("external_reference") == turno.codigo_reserva)
+    if not pagada:
+        pago = pago_aprobado(turno)
+        if pago:
+            orden = {"status": "processed",
+                     "total_paid_amount": pago["transaction_amount"]}
+            pagada = True
     if pagada:
-        turno.registrar_pago(Decimal(orden["total_paid_amount"]))
+        turno.registrar_pago(Decimal(str(orden["total_paid_amount"])))
         db.session.commit()
     return orden.get("status")   # "processed", "processing", "failed"...
 
