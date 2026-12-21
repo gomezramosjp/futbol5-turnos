@@ -97,19 +97,7 @@ nav strong {
 
 .centrado { text-align: center; }
 
-button.pelota-girando,
-button.pelota-girando:disabled {
-  width: 70px;
-  height: 70px;
-  padding: 0;
-  border: none;
-  border-radius: 50%;
-  background: transparent;
-  font-size: 60px;
-  line-height: 70px;
-  opacity: 1;
-  animation: girar 0.8s linear infinite;
-}
+
 @view-transition { navigation: auto; }
 
 .ticket { animation: entrar 0.5s ease-out both; }
@@ -140,12 +128,9 @@ button.tilde-ok::after {
   animation: marcar 0.3s ease-out 0.3s forwards;
 }
 
-@keyframes girar    { to { transform: rotate(360deg); } }
 @keyframes brotar   { from { transform: scale(0.3); opacity: 0; } }
 @keyframes marcar   { to { transform: rotate(45deg) scale(1); } }
-@keyframes expandir {
-  to { scale: 4; opacity: 0; }
-}
+
 
 .marca {
   color: inherit;
@@ -551,23 +536,26 @@ body > main { flex: 1; }
   color: #b91c1c;
   margin-bottom: 0.5rem;
 }
- 
+.ticket .aviso.procesando { color: #b45309; }
+
 .boton-mp {
+    padding: 0.25rem 2rem;        /* más aire a los costados para que la curva no corte el logo */
+  border-radius: 999px;        /* bordes totalmente redondos, como las píldoras */
   display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.6rem;
-  width: 100%;
-  padding: 0.8rem 1rem;
-  border-radius: 6px;
-  background: #009ee3;           /* celeste oficial de Mercado Pago */
-  color: #fff;
-  font-weight: 600;
+  width: fit-content;          /* mide lo que mide el logo, no todo el ancho */
+  margin: 0 auto;              /* centrado */
+  border: 2px solid #009ee3;
+  background: #fff;
   text-decoration: none;
-  transition: background-color 0.15s ease, transform 0.15s ease;
+  transition: background-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
 }
-.boton-mp:hover { background: #0086c3; color: #fff; transform: translateY(-1px); }
-.boton-mp img   { height: 26px; width: auto; }
+.boton-mp img { height: 70px; width: auto; display: block; }
+.boton-mp:hover {
+  background: #f0f9ff;
+  box-shadow: 0 4px 14px rgba(0, 158, 227, 0.25);
+  transform: translateY(-1px);
+}
+
  
 .alternativa { margin-top: 1rem; font-size: 0.95rem; color: #4b5563; }
  
@@ -666,3 +654,7 @@ dialog form:not(.acciones) button { background: #374151; border-color: #374151; 
   position: absolute;
   inset: 0;                  /* arriba, abajo, izquierda y derecha en 0 */
 }
+
+.corregir         { margin-top: 1rem; font-size: 0.9rem; text-align: left; }
+.corregir summary { color: var(--pico-muted-color); cursor: pointer; }
+.corregir form    { margin-top: 0.75rem; }

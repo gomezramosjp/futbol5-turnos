@@ -5,28 +5,20 @@ document.querySelectorAll('input[type="date"]').forEach(function (input) {
     }
   });
 });
-document.querySelectorAll("form.con-pelota").forEach(function (form) {
-  form.addEventListener("submit", async function (evento) {
-    evento.preventDefault();
-    var boton = form.querySelector("button[type=submit]");
+// Al enviar: el botón muestra la ruedita de Pico y no se puede volver a tocar
+document.querySelectorAll("form.con-envio").forEach(function (form) {
+  form.addEventListener("submit", function () {
+    var boton = form.querySelector("button[type=submit], button:not([type])");
+    boton.setAttribute("aria-busy", "true");
     boton.disabled = true;
-    boton.textContent = "⚽";
-    boton.classList.add("pelota-girando");
-
-    var esperaMinima = new Promise(function (listo) { setTimeout(listo, 900); });
-    var respuesta = await fetch(form.action, { method: "POST", body: new FormData(form) });
-    await esperaMinima;
-
-    if (respuesta.redirected && respuesta.url.includes("/confirmado/")) {
-      boton.textContent = "";
-      boton.classList.replace("pelota-girando", "tilde-ok");
-      setTimeout(function () { window.location.replace(respuesta.url); }, 1300);
-    } else {
-      var html = await respuesta.text();
-      document.open();
-      document.write(html);
-      document.close();
-    }
+  });
+});
+// Si volvés con "atrás", el botón vuelve a la normalidad
+window.addEventListener("pageshow", function (evento) {
+  if (!evento.persisted) return;
+  document.querySelectorAll("form.con-envio button[aria-busy]").forEach(function (boton) {
+    boton.removeAttribute("aria-busy");
+    boton.disabled = false;
   });
 });
 
@@ -175,3 +167,7 @@ if (dialogoNuevo) {
     });
   });
 }
+// Si volvés con "atrás", el navegador muestra una copia vieja: la recargamos
+window.addEventListener("pageshow", function (evento) {
+  if (evento.persisted && document.querySelector(".ticket")) location.reload();
+});

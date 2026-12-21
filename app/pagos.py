@@ -51,7 +51,7 @@ def confirmar_pago(turno):
     if pagada:
         turno.registrar_pago(Decimal(orden["total_paid_amount"]))
         db.session.commit()
-    return pagada
+    return orden.get("status")   # "processed", "processing", "failed"...
 
 @bp.route("/webhook", methods=["POST"])
 @csrf.exempt                      # MP no tiene nuestro token CSRF; lo protege la firma

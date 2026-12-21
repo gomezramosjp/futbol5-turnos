@@ -2,7 +2,7 @@ import secrets
 
 from datetime import date, time, timedelta
 
-from flask import Blueprint, flash, render_template, request, redirect, url_for
+from flask import Blueprint, flash, render_template, request, redirect, url_for, session
 
 from app import db, limiter
 from app.disponibilidad import horas_disponibles,  libres_por_tipo, cancelar_vencidos
@@ -119,10 +119,46 @@ def leer_pedido(datos):
         return None
     return tipo, fecha, hora, canchas_libres
 
+def leer_datos(form):
+    """(nombre, telefono) limpios, o None (y deja el mensaje de error)."""
+    nombre = limpiar_nombre(form.get("nombre", ""))
+    telefono = limpiar_telefono(form.get("telefono", ""))
+    if nombre is None:
+        flash("Escribí tu nombre con letras (2 a 40).")
+    elif telefono is None:
+        flash("Celular inválido: código de área + número, sin 0 ni 15. Ej: 2644123456")
+    else:
+        return nombre, telefono
+    return None
+
+
+def turno_previo(args):
+    """Reserva pendiente que ESTE navegador ya hizo para ese mismo horario."""
+    codigo = session.get("ultima_reserva")
+    if not codigo:
+        return None
+    turno = db.session.scalar(db.select(Turno).where(Turno.codigo_reserva == codigo))
+    if (turno is None
+            or turno.estado != EstadoTurno.PENDIENTE_SENA
+            or turno.fecha.isoformat() != args.get("fecha")
+            or turno.hora_inicio.strftime("%H:%M") != args.get("hora")
+            or db.session.get(Cancha, turno.cancha_id).tipo_id != args.get("tipo_id", type=int)):
+        return None
+    return turno
 
 @bp.route("/nuevo", methods=["GET", "POST"])
 @limiter.limit("5 per hour", methods=["POST"])
 def nuevo():
+    previo = turno_previo(request.args)
+    if previo:
+        datos = leer_datos(request.form) if request.method == "POST" else None
+        if datos:   # volvió con "atrás" y reenvió: usamos los datos nuevos, sin crear otra
+            previo.nombre_cliente, previo.telefono_cliente = datos
+            db.session.commit()
+            flash("Ya tenías este turno apartado: actualizamos tus datos.")
+        elif request.method == "GET":
+            flash("Ya tenés este turno apartado. Si te equivocaste en algún dato, corregilo acá abajo.")
+        return redirect(url_for("reservas.confirmado", codigo=previo.codigo_reserva))
     pedido = leer_pedido(request.args)
     if pedido is None:
         flash("Ese turno no está disponible. Elegí otro.")
@@ -130,13 +166,13 @@ def nuevo():
     tipo, fecha, hora, canchas_libres = pedido
 
     if request.method == "POST":
-        nombre = limpiar_nombre(request.form["nombre"])
-        telefono = limpiar_telefono(request.form["telefono"])
-        if nombre is None:
-            flash("Escribí tu nombre con letras (2 a 40).")
-        elif telefono is None:
-            flash("Celular inválido: código de área + número, sin 0 ni 15. Ej: 2644123456")
+        datos = leer_datos(request.form)
+        if datos is None:
+            pass                                   # el mensaje ya quedó en flash
+        elif pendientes_de(datos[1]) >= MAX_PENDIENTES:
+            flash("Ya tenés reservas sin señar. Señá o cancelá una antes de pedir otra.")
         else:
+            nombre, telefono = datos
             for cancha_id in canchas_libres:
                 turno = Turno(
                     cancha_id=cancha_id, fecha=fecha, hora_inicio=hora,
@@ -150,6 +186,7 @@ def nuevo():
                 except IntegrityError:
                     db.session.rollback()  # otro la ganó: probamos la siguiente
                 else:
+                    session["ultima_reserva"] = turno.codigo_reserva    
                     return redirect(url_for("reservas.confirmado", codigo=turno.codigo_reserva))
             flash("Alguien reservó ese horario recién. Elegí otro.")
             return redirect(url_for("reservas.elegir"))
@@ -159,9 +196,21 @@ def nuevo():
 @bp.route("/confirmado/<codigo>")
 def confirmado(codigo):
     turno = db.first_or_404(db.select(Turno).where(Turno.codigo_reserva == codigo))
-    recien_senado = confirmar_pago(turno) or request.args.get("ok") == "1"
+    estado_mp = confirmar_pago(turno)
+    recien_senado = estado_mp == "processed" or request.args.get("ok") == "1"
     cancha = db.session.get(Cancha, turno.cancha_id)
-    return render_template("reservas/confirmado.html", turno=turno, cancha=cancha, recien_senado=recien_senado)
+    return render_template("reservas/confirmado.html", turno=turno, cancha=cancha, recien_senado=recien_senado, estado_mp=estado_mp)
+
+@bp.route("/corregir/<codigo>", methods=["POST"])
+def corregir(codigo):
+    turno = db.first_or_404(db.select(Turno).where(Turno.codigo_reserva == codigo))
+    if turno.estado == EstadoTurno.PENDIENTE_SENA:
+        datos = leer_datos(request.form)
+        if datos:
+            turno.nombre_cliente, turno.telefono_cliente = datos
+            db.session.commit()
+            flash("Listo, corregimos tus datos.")
+    return redirect(url_for("reservas.confirmado", codigo=codigo))
 
 @bp.route("/estado/<codigo>")
 def estado(codigo):

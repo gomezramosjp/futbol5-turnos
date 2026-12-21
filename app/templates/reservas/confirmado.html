@@ -17,7 +17,7 @@
       {% else %}Reserva cancelada{% endif %}
     </h1>
     {% if estado == 'PENDIENTE_SENA' %}
-      <span class="reloj">⏱ <b class="cuenta-regresiva" data-vence="{{ turno.vence_sena.isoformat() }}"></b> para señar</span>
+      <span class="reloj"><b class="cuenta-regresiva" data-vence="{{ turno.vence_sena.isoformat() }}"></b> para señar</span>
     {% endif %}
   </header>
 
@@ -27,16 +27,18 @@
   </p>
 
   {% if estado == 'PENDIENTE_SENA' %}
-    {% if turno.mp_order_id %}
-      <p class="aviso">No recibimos tu pago. Podés intentar de nuevo.</p>
+    {% if estado_mp in ('processing', 'action_required') %}
+    <p class="aviso procesando">Tu pago se está procesando. Esta página se actualiza sola cuando se acredite.</p>
+    {% elif turno.mp_order_id %}
+    <p class="aviso">No recibimos tu pago. Podés intentar de nuevo.</p>
     {% endif %}
+   
     <p class="monto">Seña <strong>{{ turno.monto_sena | pesos }}</strong></p>
 
-    {% if config.MP_ACCESS_TOKEN %}
-      <a class="boton-mp" href="{{ url_for('reservas.pagar', codigo=turno.codigo_reserva) }}">
-        <img src="{{ url_for('static', filename='img/mercadopago.svg') }}" alt="Mercado Pago">
-        <span>Pagar con Mercado Pago</span>
-      </a>
+    {% if estado_mp not in ('processing', 'action_required') and config.MP_ACCESS_TOKEN %}
+        <a class="boton-mp" href="{{ url_for('reservas.pagar', codigo=turno.codigo_reserva) }}">
+            <img src="{{ url_for('static', filename='img/mercadopago.svg') }}" alt="Pagar con Mercado Pago">
+        </a>
     {% endif %}
 
     {% if config.WHATSAPP_COMPLEJO %}
@@ -47,6 +49,15 @@
            href="https://wa.me/{{ config.WHATSAPP_COMPLEJO }}?text={{ mensaje | urlencode }}">Coordinalo por WhatsApp</a><br>
         <small>Se confirma cuando el complejo te responda.</small>
       </p>
+      <details class="corregir">
+        <summary>¿Te equivocaste en tus datos?</summary>
+        <form method="post" action="{{ url_for('reservas.corregir', codigo=turno.codigo_reserva) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="text" name="nombre" value="{{ turno.nombre_cliente }}" maxlength="40" required aria-label="Nombre">
+            <input type="tel" name="telefono" value="{{ turno.telefono_cliente }}" inputmode="numeric" required aria-label="Celular">
+            <button class="secondary">Guardar cambios</button>
+        </form>
+      </details>
     {% endif %}
 
   {% elif estado == 'CONFIRMADO' %}
