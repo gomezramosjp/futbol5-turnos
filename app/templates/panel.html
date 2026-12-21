@@ -46,5 +46,10 @@
       <p>Cartel para que reserven desde el celu.</p>
       <a role="button" class="secondary" href="{{ url_for('auth.qr') }}">Ver QR</a>
     </article>
+    <article>
+      <h3>Métricas</h3>
+      <p>Cobros, ocupación y cancelados del mes.</p>
+      <a role="button" class="secondary" href="{{ url_for('metricas.ver') }}">Ver métricas</a>
+    </article>
   </div>
 {% endblock %}

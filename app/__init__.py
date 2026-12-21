@@ -60,7 +60,10 @@ def create_app():
     from app.tiempo import ahora_local
     from app.tipos import bp as tipos_bp
     from app.reservas import bp as reservas_bp
+    from app.metricas import bp as metricas_bp
     
+    
+    app.register_blueprint(metricas_bp)
     app.register_blueprint(pagos.bp)
     app.register_blueprint(agenda_bp)
     app.register_blueprint(auth_bp)

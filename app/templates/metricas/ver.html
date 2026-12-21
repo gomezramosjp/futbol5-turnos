@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block titulo %}Métricas - {{ config.NOMBRE_COMPLEJO }}{% endblock %}
+
+{% block estilos %}
+<style>
+  .mes-nav { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-bottom: 1rem; }
+  .mes-nav h2 { margin: 0; min-width: 11rem; text-align: center; }
+  .numeros { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+  @media (max-width: 768px) { .numeros { grid-template-columns: repeat(2, 1fr); } }
+  .numeros article { margin: 0; }
+  .numeros .valor { font-size: 1.8rem; font-weight: 700; display: block; }
+  .numeros { margin-bottom: 1.5rem; }
+  .mes-nav a { font-size: 2rem; text-decoration: none; line-height: 1; }
+  .fila-barra { display: grid; grid-template-columns: 8rem 1fr 5rem; gap: .75rem; align-items: center; margin-bottom: .5rem; }
+  .barra { background: #eef0f3; border-radius: 999px; height: .75rem; overflow: hidden; }
+  .barra div { background: #398712; height: 100%; border-radius: 999px; }
+
+  /* Grilla de calor: --p (0 a 100) decide qué tan verde es la celda */
+  .calor { table-layout: fixed; text-align: center; font-size: .8rem; }
+  .calor th, .calor td { padding: .35rem .2rem; text-align: center; }
+  .calor td { background: rgb(57 135 18 / calc(var(--p) * 0.9%)); }
+  .calor td.oscura { color: #fff; }
+  .calor td.cerrado { background: #f4f5f7; color: #9ca3af; }
+</style>
+{% endblock %}
+
+{% block contenido %}
+  <div class="encabezado">
+    <h1>Métricas</h1>
+    {# Píldoras: "Todos" + un tipo por píldora (solo si hay más de uno) #}
+    {% if tipos | length > 1 %}
+      <div class="pildoras segmento" data-param="tipo_id" data-zona="#zona-metricas">
+        <span class="indicador"></span>
+        <a href="{{ url_for('metricas.ver', mes=mes) }}"
+           class="pildora {% if not tipo %}activa{% endif %}">Todos</a>
+        {% for t in tipos %}
+          <a href="{{ url_for('metricas.ver', mes=mes, tipo_id=t.id) }}"
+             class="pildora {% if t == tipo %}activa{% endif %}">{{ t.nombre }}</a>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+
+  {# Desde acá hasta el final cambia al tocar otro tipo, sin recargar #}
+  <div id="zona-metricas">
+  <div class="mes-nav">
+    <a href="{{ url_for('metricas.ver', mes=anterior, tipo_id=tipo.id if tipo else None) }}" aria-label="Mes anterior">‹</a>
+    <h2>{{ titulo_mes }}</h2>
+    <a href="{{ url_for('metricas.ver', mes=siguiente, tipo_id=tipo.id if tipo else None) }}" aria-label="Mes siguiente">›</a>
+  </div>
+
+  <div class="numeros">
+    <article>
+      <small>Cobrado</small>
+      <span class="valor">{{ cobrado|pesos }}</span>
+    </article>
+    <article>
+      <small>Por cobrar</small>
+      <span class="valor">{{ por_cobrar|pesos }}</span>
+    </article>
+    <article>
+      <small>Ocupación</small>
+      <span class="valor">{{ ocupacion }}%</span>
+      <small>{{ tomados }} de {{ capacidad }} turnos</small>
+    </article>
+    <article>
+      <small>Cancelados</small>
+      <span class="valor">{{ vencidos + otros_cancelados }}</span>
+      <small>{{ vencidos }} vencidos sin seña</small>
+    </article>
+  </div>
+
+  <article>
+    <h3>Ocupación por cancha</h3>
+    {% for nombre, n, pct in por_cancha %}
+      <div class="fila-barra">
+        <span>{{ nombre }}</span>
+        <div class="barra"><div style="width: {{ pct }}%"></div></div>
+        <small>{{ pct }}% · {{ n }}</small>
+      </div>
+    {% endfor %}
+  </article>
+
+  <article>
+    <h3>¿Cuándo se llena?</h3>
+    <div class="overflow-auto">
+    <table class="calor">
+      <thead>
+        <tr><th></th>{% for d in dias %}<th>{{ d[:3] }}</th>{% endfor %}</tr>
+      </thead>
+      <tbody>
+      {% for hora, fila in grilla %}
+        <tr>
+          <th>{{ hora }} h</th>
+          {% for pct in fila %}
+            {% if pct is none %}
+              <td class="cerrado">—</td>
+            {% else %}
+              <td style="--p: {{ pct }}" {% if pct >= 60 %}class="oscura"{% endif %}>{{ pct }}%</td>
+            {% endif %}
+          {% endfor %}
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </article>
+  <!-- Va en ver.html, ANTES del "</div>{# fin zona-metricas #}" -->
+  <article>
+    <h3>Clientes frecuentes</h3>
+    {% if clientes %}
+    <div class="overflow-auto">
+    <table class="striped">
+      <thead>
+        <tr><th>#</th><th>Cliente</th><th>Turnos</th><th>Pagó</th></tr>
+      </thead>
+      <tbody>
+      {% for nombre, telefono, turnos, pagado in clientes %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td>{{ nombre }}<br><small>{{ telefono }}</small></td>
+          <td>{{ turnos }}</td>
+          <td>{{ pagado|pesos }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    {% else %}
+      <p>Todavía no hay turnos este mes.</p>
+    {% endif %}
+  </article>
+
+  </div>{# fin zona-metricas #}
+{% endblock %}
