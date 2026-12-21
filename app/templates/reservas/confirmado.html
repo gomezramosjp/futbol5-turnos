@@ -22,7 +22,7 @@
   </header>
 
   <p class="resumen">
-    <strong>{{ cancha.nombre }}</strong><br>
+    <strong>{{ cancha.nombre }}</strong> · {{ cancha.tipo.nombre }}<br>
     {{ turno.fecha.strftime("%d/%m/%Y") }} · {{ turno.hora_inicio.strftime("%H:%M") }} hs
   </p>
 

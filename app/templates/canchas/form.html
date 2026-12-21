@@ -1,11 +1,11 @@
 {% extends "base.html" %}
-{% block titulo %}Nueva cancha - Fútbol 5{% endblock %}
+{% block titulo %}{{ "Editar" if cancha else "Nueva" }} cancha - {{ config.NOMBRE_COMPLEJO }}{% endblock %}
 {% block contenido %}
-  <h1>Nueva cancha</h1>
+  <h1>{{ "Editar" if cancha else "Nueva" }} cancha</h1>
   <form method="post">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label>Nombre
-      <input type="text" name="nombre" required maxlength="50" value="{{ request.form.get('nombre', '') }}" />
+      <input type="text" name="nombre" required maxlength="50" value="{{ request.form.get('nombre', cancha.nombre if cancha else sugerido) }}" />
     </label><br>
     <label>Tipo de cancha
         {% set elegido = request.form.get('tipo_id', cancha.tipo_id if cancha else '') | string %}

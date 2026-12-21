@@ -9,7 +9,7 @@ from app.models import Cancha, EstadoTurno, HorarioAtencion, TipoCancha, Turno
 from app.tiempo import ahora_local
 from sqlalchemy.exc import IntegrityError
 from app.codigos import generar_codigo
-from app.validaciones import limpiar_nombre, limpiar_telefono
+from app.validaciones import limpiar_nombre, limpiar_telefono, orden_natural
  
 bp = Blueprint("agenda", __name__, url_prefix="/admin/agenda")
  
@@ -43,8 +43,9 @@ def ver():
     canchas = []
     if tipo:
         canchas = db.session.scalars(
-            db.select(Cancha).where(Cancha.activa, Cancha.tipo_id == tipo.id).order_by(Cancha.nombre)
+            db.select(Cancha).where(Cancha.activa, Cancha.tipo_id == tipo.id)
         ).all()
+        canchas = sorted(canchas, key=lambda c: orden_natural(c.nombre))
     horario = db.session.scalar(
         db.select(HorarioAtencion).where(HorarioAtencion.dia_semana == fecha.weekday())
     )

@@ -5,7 +5,23 @@
     <h1>Canchas</h1>
     <a href="{{ url_for('canchas.nueva') }}" role="button">+ Nueva cancha</a>
   </div>
-
+ 
+  {# Píldoras: "Todas" + una por tipo (solo si hay más de un tipo) #}
+  {% if tipos | length > 1 %}
+    <div class="pildoras segmento" data-param="tipo_id" data-zona="#zona-canchas">
+      <span class="indicador"></span>
+      <a href="{{ url_for('canchas.listar') }}"
+         class="pildora {% if not tipo %}activa{% endif %}">Todas</a>
+      {% for t in tipos %}
+        <a href="{{ url_for('canchas.listar', tipo_id=t.id) }}"
+           class="pildora {% if t == tipo %}activa{% endif %}">{{ t.nombre }}</a>
+      {% endfor %}
+    </div>
+  {% endif %}
+ 
+  {# Desde acá hasta el final cambia al tocar otra píldora #}
+  <div id="zona-canchas">
+ 
   {% if canchas %}
   <article>
   <div class="overflow-auto">
@@ -26,7 +42,7 @@
         <td>
           <div class="acciones">
             <a href="{{ url_for('canchas.editar', id=c.id) }}" role="button" class="outline">Editar</a>
-            <form method="post" action="{{ url_for('canchas.cambiar_estado', id=c.id) }}">
+            <form method="post" action="{{ url_for('canchas.cambiar_estado', id=c.id, tipo_id=tipo.id if tipo else None) }}">
               <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
               <button type="submit" class="secondary outline">
                 {{ "Dar de baja" if c.activa else "Reactivar" }}
@@ -46,5 +62,7 @@
     <a href="{{ url_for('canchas.nueva') }}" role="button">Cargar la primera</a>
   </article>
   {% endif %}
+  </div>{# fin de #zona-canchas #}
 {% endblock %}
-
+ 
+ 
