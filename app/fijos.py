@@ -114,6 +114,7 @@ def baja(fijo_id):
         if not turno_empezado(turno.fecha, turno.hora_inicio, ahora):
             turno.estado = EstadoTurno.CANCELADO
             turno.cancelado_en = ahora
+            turno.motivo_cancelacion = "admin"
     db.session.commit()
     flash(f"Fijo de {fijo.nombre_cliente} dado de baja. "
           "Si alguna semana ya estaba señada o pagada, cancelala desde la agenda.")

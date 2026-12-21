@@ -41,6 +41,7 @@ def cancelar():
         if cancelable:
             turno.estado = EstadoTurno.CANCELADO
             turno.cancelado_en = ahora_local()
+            turno.motivo_cancelacion = "cliente"
             db.session.commit()
             flash("Listo, tu reserva quedó cancelada.")
         else:

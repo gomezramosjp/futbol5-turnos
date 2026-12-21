@@ -97,6 +97,7 @@ def cambiar_estado(turno_id):
             turno.estado = nuevo
             if nuevo == EstadoTurno.CANCELADO:
                 turno.cancelado_en = ahora_local()
+                turno.motivo_cancelacion = "admin"
         db.session.commit()
     return volver_a_agenda(turno.fecha, turno.cancha_id)
  

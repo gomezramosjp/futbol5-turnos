@@ -131,6 +131,7 @@ class Turno(db.Model):
     creado_en: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now())
     cancelado_en: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+    motivo_cancelacion: Mapped[Optional[str]] = mapped_column(String(10))
     mp_order_id: Mapped[Optional[str]] = mapped_column(String(64))
     turno_fijo_id: Mapped[Optional[int]] = mapped_column(ForeignKey("turnos_fijos.id"))
 

@@ -49,7 +49,8 @@ def cancelar_vencidos(ahora=None):
             Turno.estado == EstadoTurno.PENDIENTE_SENA,
             Turno.creado_en < ahora - PLAZO_SENA,
         )
-        .values(estado=EstadoTurno.CANCELADO, cancelado_en=ahora)
+        .values(estado=EstadoTurno.CANCELADO, cancelado_en=ahora,
+            motivo_cancelacion="vencido")    
     )
     db.session.commit()
 
