@@ -83,7 +83,37 @@ class EstadoTurno(enum.Enum):
             "CANCELADO": "Cancelado",
             "CONFIRMADO": "Confirmado",
         }[self.value]
-    
+
+class TurnoFijo(db.Model):
+    __tablename__ = "turnos_fijos"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    tipo_id: Mapped[int] = mapped_column(ForeignKey("tipos_cancha.id"))
+    dia_semana: Mapped[int] = mapped_column(SmallInteger)
+    hora_inicio: Mapped[time] = mapped_column()
+    nombre_cliente: Mapped[str] = mapped_column(String(100))
+    telefono_cliente: Mapped[str] = mapped_column(String(20))
+    desde: Mapped[date] = mapped_column()
+    hasta: Mapped[Optional[date]] = mapped_column()
+    activo: Mapped[bool] = mapped_column(default=True)
+    tipo: Mapped["TipoCancha"] = relationship()
+
+    __table_args__ = (
+        CheckConstraint("dia_semana BETWEEN 0 AND 6", name="ck_turno_fijo_dia_valido"),
+        CheckConstraint("hasta IS NULL OR hasta >= desde", name="ck_turno_fijo_rango_valido"),
+        CheckConstraint(
+            "EXTRACT(MINUTE FROM hora_inicio) = 0",
+            name="ck_turno_fijo_hora_en_punto",
+        ),
+    )
+
+    def toca_el(self, fecha):
+        """True si ese día se juega este fijo."""
+        return (fecha.weekday() == self.dia_semana
+                and fecha >= self.desde
+                and (self.hasta is None or fecha <= self.hasta))
+
+
 class Turno(db.Model):
     __tablename__ = "turnos"
 
@@ -102,6 +132,7 @@ class Turno(db.Model):
         DateTime(timezone=True), server_default=func.now())
     cancelado_en: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
     mp_order_id: Mapped[Optional[str]] = mapped_column(String(64))
+    turno_fijo_id: Mapped[Optional[int]] = mapped_column(ForeignKey("turnos_fijos.id"))
 
     __table_args__ = (
         Index(

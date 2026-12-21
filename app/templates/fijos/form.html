@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block titulo %}Nuevo fijo - {{ config.NOMBRE_COMPLEJO }}{% endblock %}
+{% block contenido %}
+  <h1>Nuevo turno fijo</h1>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% set f = request.form %}
+    <div class="grid">
+      <label>Día
+        <select name="dia_semana" required>
+          {% for d in dias %}
+          <option value="{{ loop.index0 }}" {% if f.get('dia_semana') == loop.index0|string %}selected{% endif %}>{{ d }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Hora
+        <input type="number" name="hora" required min="0" max="23" placeholder="21" value="{{ f.get('hora', '') }}">
+      </label>
+      <label>Cancha
+        <select name="tipo_id" required>
+          {% for t in tipos %}
+          <option value="{{ t.id }}" {% if f.get('tipo_id') == t.id|string %}selected{% endif %}>{{ t.nombre }}</option>
+          {% endfor %}
+        </select>
+      </label>
+    </div>
+    <div class="grid">
+      <label>Nombre
+        <input type="text" name="nombre" required maxlength="40" value="{{ f.get('nombre', '') }}">
+      </label>
+      <label>Teléfono <small>(opcional)</small>
+        <input type="tel" name="telefono" inputmode="numeric" value="{{ f.get('telefono', '') }}">
+      </label>
+    </div>
+    <div class="grid">
+      <label>Desde
+        <input type="date" name="desde" required value="{{ f.get('desde', hoy.isoformat()) }}">
+      </label>
+      <label>Hasta <small>(vacío = sin fin)</small>
+        <input type="date" name="hasta" value="{{ f.get('hasta', '') }}">
+      </label>
+    </div>
+    <button type="submit">Guardar fijo</button>
+  </form>
+  <a href="{{ url_for('fijos.listar') }}">Volver</a>
+{% endblock %}

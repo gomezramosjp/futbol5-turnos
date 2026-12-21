@@ -1,5 +1,3 @@
-import secrets
-
 from datetime import date, time, timedelta
 
 from flask import Blueprint, flash, render_template, request, redirect, url_for, session
@@ -11,11 +9,11 @@ from app.tiempo import ahora_local, turno_empezado
 from app.pagos import crear_link_pago
 from app.validaciones import limpiar_nombre, limpiar_telefono
 from app.pagos import confirmar_pago
+from app.codigos import generar_codigo
 from sqlalchemy.exc import IntegrityError
 
 bp = Blueprint("reservas", __name__, url_prefix="/reservar")
 
-ALFABETO = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 CANCELABLES = (EstadoTurno.PENDIENTE_SENA,)
 MAX_PENDIENTES = 2
 DIAS_CORTOS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"]
@@ -52,10 +50,6 @@ def cancelar():
     return render_template("reservas/cancelar.html", codigo=codigo,
                            turno=turno, cancha=cancha, cancelable=cancelable)
 
-
-def generar_codigo():
-    """Código de 8 caracteres, sin O/0 ni I/1 para que no se confundan."""
-    return "".join(secrets.choice(ALFABETO) for _ in range(8))
 
 def pendientes_de(telefono):
     """Cuántos turnos sin señar tiene ese teléfono."""

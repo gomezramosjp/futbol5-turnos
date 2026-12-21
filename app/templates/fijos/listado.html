@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block titulo %}Turnos fijos - {{ config.NOMBRE_COMPLEJO }}{% endblock %}
+{% block contenido %}
+  <div class="encabezado">
+    <h1>Turnos fijos</h1>
+    <a href="{{ url_for('fijos.nuevo') }}" role="button">+ Nuevo fijo</a>
+  </div>
+
+  {% if fijos %}
+  <article>
+  <div class="overflow-auto">
+  <table class="striped">
+    <thead>
+      <tr><th>Cuándo</th><th>Cancha</th><th>Quién</th><th>Vigencia</th><th></th></tr>
+    </thead>
+    <tbody>
+    {% for f in fijos %}
+      <tr>
+        <td><strong>{{ dias[f.dia_semana] }} {{ f.hora_inicio.strftime('%H:%M') }}</strong></td>
+        <td>{{ f.tipo.nombre }}</td>
+        <td>{{ f.nombre_cliente }}<br><small>{{ f.telefono_cliente }}</small></td>
+        <td>
+          Desde {{ f.desde.strftime('%d/%m') }}
+          {% if f.hasta %}hasta {{ f.hasta.strftime('%d/%m') }}{% else %}<span class="chip">Sin fin</span>{% endif %}
+        </td>
+        <td>
+          <div class="acciones">
+            <form method="post" action="{{ url_for('fijos.baja', fijo_id=f.id) }}"
+                  onsubmit="return confirm('¿Dar de baja este fijo? Se liberan sus próximos turnos.')">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="secondary outline">Dar de baja</button>
+            </form>
+          </div>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  </article>
+  {% else %}
+  <p>Todavía no hay turnos fijos.</p>
+  {% endif %}
+{% endblock %}

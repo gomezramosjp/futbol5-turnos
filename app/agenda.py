@@ -4,11 +4,11 @@ from flask import Blueprint, render_template, request, flash, redirect, url_for
 from flask_login import login_required
 
 from app import db
-from app.disponibilidad import cancelar_vencidos
+from app.disponibilidad import cancelar_vencidos, generar_fijos
 from app.models import Cancha, EstadoTurno, HorarioAtencion, Turno
 from app.tiempo import ahora_local
 from sqlalchemy.exc import IntegrityError
-from app.reservas import generar_codigo
+from app.codigos import generar_codigo
 from app.validaciones import limpiar_nombre, limpiar_telefono
 
 bp = Blueprint("agenda", __name__, url_prefix="/admin/agenda")
@@ -18,6 +18,7 @@ bp = Blueprint("agenda", __name__, url_prefix="/admin/agenda")
 @login_required
 def ver():
     cancelar_vencidos()
+    generar_fijos()
     try:
         fecha = date.fromisoformat(request.args.get("fecha", ""))
     except ValueError:
