@@ -111,3 +111,67 @@ filasPildoras.forEach(function (fila) {
 window.addEventListener("resize", function () {
   filasPildoras.forEach(function (fila) { moverIndicador(fila, false); });
 });
+
+document.querySelectorAll(".cuenta-regresiva").forEach(function (caja) {
+  var vence = new Date(caja.dataset.vence);
+  var reloj;
+  function actualizar() {
+    var resto = Math.floor((vence - new Date()) / 1000);
+    if (resto <= 0) {
+      clearInterval(reloj);
+      caja.textContent = "Se venció el plazo";
+      if (resto > -5) setTimeout(function () { location.reload(); }, 2000);
+      return;
+    }
+    var min = Math.floor(resto / 60);
+    var seg = String(resto % 60).padStart(2, "0");
+    caja.textContent = "⏱ " + min + ":" + seg;
+  }
+  reloj = setInterval(actualizar, 1000);
+  actualizar();
+});
+var ticketPendiente = document.querySelector('.ticket[data-estado="PENDIENTE_SENA"]');
+if (ticketPendiente) {
+  setInterval(async function () {
+    var respuesta = await fetch(ticketPendiente.dataset.urlEstado);
+    var datos = await respuesta.json();
+    if (datos.estado !== ticketPendiente.dataset.estado) {
+      // ?ok=1 para que muestre la animación del tilde
+      location.replace(location.pathname + (datos.estado === "CANCELADO" ? "" : "?ok=1"));
+    }
+  }, 15000);
+}
+document.querySelectorAll("[data-dialogo]").forEach(function (boton) {
+  boton.addEventListener("click", function () {
+    document.getElementById(boton.dataset.dialogo).showModal();
+  });
+});
+document.querySelectorAll("dialog").forEach(function (ventana) {
+  ventana.addEventListener("click", function (evento) {
+    if (evento.target === ventana) ventana.close();   // click afuera = cerrar
+  });
+});
+document.querySelectorAll("[data-cerrar]").forEach(function (boton) {
+  boton.addEventListener("click", function () { boton.closest("dialog").close(); });
+});
+var aAbrir = document.querySelector("[data-abrir]");
+if (aAbrir) {
+  var ventana = document.getElementById(aAbrir.dataset.abrir);
+  if (ventana) ventana.showModal();
+}
+
+var dialogoNuevo = document.getElementById("nuevo-turno");
+if (dialogoNuevo) {
+  var formNuevo = dialogoNuevo.querySelector("form");
+  document.querySelectorAll("[data-nuevo]").forEach(function (celda) {
+    celda.addEventListener("click", function () {
+      formNuevo.reset();                              // limpia lo del turno anterior
+      formNuevo.cancha_id.value = celda.dataset.cancha;
+      formNuevo.hora.value = celda.dataset.hora;
+      document.getElementById("nuevo-titulo").textContent =
+        celda.dataset.canchaNombre + " · " + celda.dataset.hora + " hs";
+      dialogoNuevo.showModal();
+      formNuevo.nombre.focus();
+    });
+  });
+}

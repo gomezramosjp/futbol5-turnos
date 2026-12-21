@@ -1,14 +1,12 @@
 import enum
 from app import db, login_manager
+from app.tiempo import PLAZO_SENA, ZONA_HORARIA
 from datetime import date, datetime, time
 from decimal import Decimal
 from flask_login import UserMixin
 from typing import Optional
-
 from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, Numeric, SmallInteger, String, func, text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-
-from app import db
 
 class TipoCancha(db.Model):
     __tablename__ = "tipos_cancha"
@@ -74,6 +72,7 @@ class EstadoTurno(enum.Enum):
     SENADO = "SENADO"
     PAGADO = "PAGADO"
     CANCELADO = "CANCELADO"
+    CONFIRMADO = "CONFIRMADO"
 
     @property
     def etiqueta(self):
@@ -82,6 +81,7 @@ class EstadoTurno(enum.Enum):
             "SENADO": "Señado",
             "PAGADO": "Pagado",
             "CANCELADO": "Cancelado",
+            "CONFIRMADO": "Confirmado",
         }[self.value]
     
 class Turno(db.Model):
@@ -101,6 +101,7 @@ class Turno(db.Model):
     creado_en: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now())
     cancelado_en: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+    mp_order_id: Mapped[Optional[str]] = mapped_column(String(64))
 
     __table_args__ = (
         Index(
@@ -126,7 +127,7 @@ class Turno(db.Model):
 
 
 
-    
+
     @property
     def resta(self):
         return self.precio - self.monto_pagado
@@ -138,6 +139,11 @@ class Turno(db.Model):
             self.estado = EstadoTurno.PAGADO
         elif self.monto_pagado >= self.monto_sena:
             self.estado = EstadoTurno.SENADO
+
+    @property
+    def vence_sena(self):
+        """Hasta cuándo puede señar, en hora de San Juan."""
+        return (self.creado_en + PLAZO_SENA).astimezone(ZONA_HORARIA)
 
 
 

@@ -1,5 +1,3 @@
-@import url("https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap");
-
 :root {
   --pico-font-size: 100%;
 }
@@ -66,6 +64,7 @@ nav strong {
 .libre          { background: #ffffff; }
 .pendiente_sena { background: #fff4d6; box-shadow: inset 4px 0 0 #f59e0b; }
 .senado         { background: #e0ecff; box-shadow: inset 4px 0 0 #2563eb; }
+.confirmado { background: #f1ecff; box-shadow: inset 4px 0 0 #7c3aed; }
 .pagado         { background: #dcf5e3; box-shadow: inset 4px 0 0 #16a34a; }
 
 .agenda td { vertical-align: top; }
@@ -391,18 +390,40 @@ body > main { flex: 1; }
   border-color: var(--pico-primary);
   color: #fff;
 }
-
+ 
 .navegar-fecha a {
   flex: 0 0 auto;
   padding-inline: 1.1rem;
 }
-.navegar-fecha input { min-width: 0; }
-
+ 
+/* Fecha: mostramos nuestro texto y el input de fecha invisible encima */
+.navegar-fecha .selector-fecha {
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  border: var(--pico-border-width) solid var(--pico-form-element-border-color);
+  background: var(--pico-form-element-background-color);
+  font-weight: 600;
+  cursor: pointer;
+}
+.navegar-fecha .selector-fecha input[type="date"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+ 
 @media (max-width: 768px) {
   h1 { font-size: 1.6rem; }
   .leyenda { display: none; }
 }
-
+ 
 /* Cada hora es una tarjetita; toma el color del estado (y la barra) */
 .fila-turno {
   display: flex;
@@ -418,26 +439,15 @@ body > main { flex: 1; }
   font-size: 1.1rem;
   min-width: 3.5rem;
 }
+.fila-turno > div { flex: 1; }
 .fila-turno.libre {
   color: var(--pico-muted-color);
   padding-block: 0.4rem;
 }
-.fila-turno form { margin: 0; }
-.fila-turno button {
-  width: auto;
-  padding: 0.35rem 0.9rem;
-  font-size: 0.85rem;
-  margin: 0.5rem 0.3rem 0 0;
-}
-
-
-.segmento .pildora {
-  background: transparent;
-  border-color: transparent;
-  color: #6b7280;
-}
-
+ 
+/* ---------- Píldoras (reserva del cliente) ---------- */
 .pildoras {
+  position: relative;
   display: flex;
   gap: 0.5rem;
   overflow-x: auto;
@@ -445,8 +455,9 @@ body > main { flex: 1; }
   margin-bottom: 1rem;
   padding-bottom: 0.25rem;
 }
-
 .pildora {
+  position: relative;
+  z-index: 1;
   flex: none;
   padding: 0.4rem 1rem;
   border: 1px solid #dfe3e8;
@@ -456,15 +467,10 @@ body > main { flex: 1; }
   text-decoration: none;
   white-space: nowrap;
 }
-
-.pildora:hover {
-  border-color: var(--pico-primary);
-}
-
-.pildora.activa {
-  background: var(--pico-primary-background);
-  border-color: var(--pico-primary-background);
-  color: var(--pico-primary-inverse);
+.pildora:hover { border-color: var(--pico-primary); }
+.pildoras .pildora.activa {
+  background: transparent;
+  border-color: transparent;
   font-weight: 600;
 }
 .segmento {
@@ -475,44 +481,188 @@ body > main { flex: 1; }
   background: #e5e7eb;
   border-radius: 999px;
 }
-
-
-.pildoras {
-  position: relative;
-}
-
-.pildora {
-  position: relative;
-  z-index: 1;
-}
-
-.pildoras .pildora.activa {
+.segmento .pildora {
   background: transparent;
   border-color: transparent;
+  color: #6b7280;
 }
-
 .indicador {
   position: absolute;
   border-radius: 999px;
   pointer-events: none;
 }
-
 /* Solo se anima cuando el usuario toca (no al cargar la página) */
-.indicador.animado {
-  transition: left 0.25s ease, width 0.25s ease;
-}
-
+.indicador.animado { transition: left 0.25s ease, width 0.25s ease; }
 .segmento .indicador {
   background: #ffffff;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
 }
 .segmento .pildora.activa { color: #111827; }
-
 .dias .indicador { background: #1f2937; }
 .dias .pildora.activa { color: #ffffff; }
-
+ 
 /* Si el servidor tarda, los horarios se atenúan */
 #zona-horarios { transition: opacity 0.15s; }
 #zona-horarios.cargando { opacity: 0.4; }
-
 #zona-horarios + p { margin-top: 1.5rem; }
+ 
+/* ---------- Ticket ---------- */
+.sello-ok {
+  position: relative;
+  width: 70px;
+  height: 70px;
+  margin: 0 auto 0.75rem;
+  border-radius: 50%;
+  background: var(--pico-primary);
+}
+.sello-ok::after {
+  content: "";
+  position: absolute;
+  left: 25px;
+  top: 12px;
+  width: 18px;
+  height: 34px;
+  border: solid #fff;
+  border-width: 0 6px 6px 0;
+  transform: rotate(45deg);
+}
+.sello-ok.animado        { animation: brotar 0.35s ease-out both; }
+.sello-ok.animado::after { transform: rotate(45deg) scale(0);
+                           animation: marcar 0.3s ease-out 0.3s forwards; }
+ 
+.ticket header .reloj {
+  display: inline-block;
+  margin-top: 0.4rem;
+  padding: 0.2rem 0.75rem;
+  border-radius: 999px;
+  background: #fff4d6;
+  color: #92400e;
+  font-size: 0.9rem;
+}
+.cuenta-regresiva { font-variant-numeric: tabular-nums; }  /* los números no "bailan" */
+ 
+.resumen { margin-bottom: 1rem; }
+.monto   { font-size: 1.25rem; margin-bottom: 0.75rem; }
+.ticket .aviso {            /* en el ticket, una línea roja chica (no la caja) */
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: 0.9rem;
+  color: #b91c1c;
+  margin-bottom: 0.5rem;
+}
+ 
+.boton-mp {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.8rem 1rem;
+  border-radius: 6px;
+  background: #009ee3;           /* celeste oficial de Mercado Pago */
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+.boton-mp:hover { background: #0086c3; color: #fff; transform: translateY(-1px); }
+.boton-mp img   { height: 26px; width: auto; }
+ 
+.alternativa { margin-top: 1rem; font-size: 0.95rem; color: #4b5563; }
+ 
+.pie-ticket {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.9rem;
+}
+.codigo-chico { letter-spacing: 0.15em; color: var(--pico-primary); }
+ 
+/* ---------- Agenda: la celda entera es el botón ---------- */
+.agenda td:has(.celda-turno) { padding: 0; }
+ 
+.agenda .celda-turno,
+.agenda-movil .celda-turno {
+  all: unset;
+  box-sizing: border-box;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  width: 100%;
+  padding: 0.75rem 2rem 0.75rem 1rem;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+.agenda-movil .celda-turno { padding: 0 2rem 0 0; }   /* en el celu la tarjeta ya tiene padding */
+ 
+.celda-turno::after {                  /* flechita "›" a la derecha */
+  content: "›";
+  position: absolute;
+  right: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 1.5rem;
+  opacity: 0.35;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.celda-turno:hover         { background: rgba(0, 0, 0, 0.05); }
+.celda-turno:hover::after  { opacity: 0.9; transform: translate(3px, -50%); }
+.celda-turno:active        { background: rgba(0, 0, 0, 0.09); }
+.celda-turno:focus-visible { outline: 2px solid var(--pico-primary); outline-offset: -2px; }
+ 
+/* ---------- Ventanita de acciones ---------- */
+dialog article { max-width: 460px; }
+dialog .acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: stretch;
+  gap: 0.5rem;
+  margin: 0;
+}
+dialog .acciones button {
+  flex: 1 1 auto;
+  margin: 0;
+  padding: 0.6rem 1rem;
+  font-size: 0.95rem;
+}
+/* cada botón con el color del estado al que lleva */
+dialog .acciones button[value="CONFIRMADO"] { background: #7c3aed; border-color: #7c3aed; }
+dialog .acciones button[value="SENADO"]     { background: #2563eb; border-color: #2563eb; }
+dialog .acciones button[value="PAGADO"]     { background: #16a34a; border-color: #16a34a; }
+dialog .acciones button[value="CANCELADO"]  { background: transparent; border-color: #dc2626; color: #dc2626; }
+dialog .acciones button:hover               { filter: brightness(0.92); }
+/* "Cobrar" (monto parcial) queda neutro: es una acción secundaria */
+dialog form:not(.acciones) button { background: #374151; border-color: #374151; }
+ 
+.agenda td:has(.celda-libre) { padding: 0; }
+
+.agenda .celda-libre,
+.agenda-movil .celda-libre {
+  all: unset;
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  color: var(--pico-muted-color);
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.agenda-movil .celda-libre { padding: 0; }
+.celda-libre:hover           { background: rgba(22, 163, 74, 0.07); color: #16a34a; }
+.celda-libre::after       { content: "  + Reservar"; font-weight: 600; opacity: 0; transition: opacity 0.15s ease; }
+.celda-libre:hover::after { opacity: 1; }
+.agenda { table-layout: fixed; }
+.agenda th:first-child { width: 5rem; }
+
+/* El botón cubre toda la celda, aunque la fila sea más alta */
+.agenda td:has(.celda-libre) {
+  position: relative;
+  height: 3rem;              /* en una tabla, height funciona como alto mínimo */
+}
+.agenda td .celda-libre {
+  position: absolute;
+  inset: 0;                  /* arriba, abajo, izquierda y derecha en 0 */
+}

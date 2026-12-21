@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block titulo %}Buscar - {{ config.NOMBRE_COMPLEJO }}{% endblock %}
+{% block contenido %}
+  <h1>Resultados para "{{ q }}"</h1>
+  {% if not turnos %}
+    <p>No encontramos turnos próximos. <a href="{{ url_for('agenda.ver') }}">Volver a la agenda</a></p>
+  {% else %}
+    <table>
+      {% for t in turnos %}
+      <tr>
+        <td>{{ t.fecha.strftime("%d/%m") }} {{ t.hora_inicio.strftime("%H:%M") }}</td>
+        <td>{{ canchas[t.cancha_id] }}</td>
+        <td><a href="{{ url_for('agenda.ver', fecha=t.fecha.isoformat(), abrir=t.id) }}">{{ t.nombre_cliente }}</a></td>
+        <td>{{ t.estado.etiqueta }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+  {% endif %}
+{% endblock %}

@@ -1,38 +1,31 @@
 {% extends "base.html" %}
 {% block titulo %}Agenda - {{ config.NOMBRE_COMPLEJO }}{% endblock %}
 {% block contenido %}
-
-  {% macro info_turno(t) %}
-    <strong>{{ t.nombre_cliente }}</strong><br>
+    {% macro info_turno(t) %}
+  <button type="button" class="celda-turno" data-dialogo="turno-{{ t.id }}">
+    <strong>{{ t.nombre_cliente }}</strong>
     <small>{{ t.telefono_cliente }}</small>
-    <br><small><em>{{ t.estado.etiqueta }}</em></small>
-     {% if t.monto_pagado and t.resta %}
-      <br><small>Pagó {{ t.monto_pagado | pesos }} · <strong>resta {{ t.resta | pesos }}</strong></small>
-    {% endif %}
-    <form method="post" action="{{ url_for('agenda.cambiar_estado', turno_id=t.id) }}">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      {% for e in transiciones[t.estado] %}
-        <button name="estado" value="{{ e.name }}"
-          {% if e.name == 'CANCELADO' %}class="secondary outline" onclick="return confirm('¿Cancelar este turno?')"{% endif %}>{{ e.etiqueta }}</button>
-      {% endfor %}
+    <small><em>{{ t.estado.etiqueta }}</em>{% if t.monto_pagado and t.resta %} · resta {{ t.resta | pesos }}{% endif %}</small>
+  </button>
+{% endmacro %}
+{% macro celda_libre(c, h) %}
+  <button type="button" class="celda-libre" data-nuevo
+          data-cancha="{{ c.id }}" data-cancha-nombre="{{ c.nombre }}"
+          data-hora="{{ h.strftime('%H:%M') }}">Libre</button>
+{% endmacro %}
+  <h1 {% if request.args.abrir %}data-abrir="turno-{{ request.args.abrir }}"{% endif %}>Agenda del {{ fecha.strftime("%d/%m/%Y") }}</h1>
+  <form action="{{ url_for('agenda.buscar') }}" role="search" class="buscador">
+  <input type="search" name="q" placeholder="Código, nombre o teléfono" aria-label="Buscar turno">
+  <button>Buscar</button>
     </form>
-      {% if t.resta %}
-      <form method="post" action="{{ url_for('agenda.registrar_pago', turno_id=t.id) }}">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <fieldset role="group" class="cobrar">
-          <input type="number" name="monto" min="1" max="{{ t.resta | int }}" step="1"
-                 placeholder="Monto $" required>
-          <button>Cobrar</button>
-        </fieldset>
-      </form>
-    {% endif %}
-  {% endmacro %}
-
-  <h1>Agenda del {{ fecha.strftime("%d/%m/%Y") }}</h1>
    <form method="get">
     <fieldset role="group" class="navegar-fecha">
       <a href="{{ url_for('agenda.ver', fecha=anterior.isoformat()) }}" role="button" class="secondary outline" aria-label="Día anterior">&lsaquo;</a>
-      <input type="date" name="fecha" value="{{ fecha }}" onchange="this.form.submit()">
+      {% set dias = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"] %}
+        <label class="selector-fecha">
+        <span>📅 {{ dias[fecha.weekday()] }} {{ fecha.strftime("%d/%m/%Y") }}</span>
+        <input type="date" name="fecha" value="{{ fecha }}" onchange="this.form.submit()" aria-label="Elegir fecha">
+        </label>
       <a href="{{ url_for('agenda.ver', fecha=siguiente.isoformat()) }}" role="button" class="secondary outline" aria-label="Día siguiente">&rsaquo;</a>
     </fieldset>
   </form>
@@ -42,6 +35,7 @@
   <p class="leyenda">
     <span class="libre">Libre</span>
     <span class="pendiente_sena">Pendiente de seña</span>
+    <span class="confirmado">Confirmado</span>
     <span class="senado">Señado</span>
     <span class="pagado">Pagado</span>
   </p>
@@ -62,7 +56,7 @@
         {% for c in canchas %}
           {% set t = ocupados.get((c.id, h)) %}
           <td class="{{ t.estado.value | lower if t else 'libre' }}">
-            {% if t %}{{ info_turno(t) }}{% else %}<small>Libre</small>{% endif %}
+            {% if t %}{{ info_turno(t) }}{% else %}{{ celda_libre(c, h) }} {% endif %}
           </td>
         {% endfor %}
       </tr>
@@ -85,11 +79,77 @@
           {% set t = ocupados.get((c.id, h)) %}
           <div class="fila-turno {{ t.estado.value | lower if t else 'libre' }}">
             <span class="hora">{{ h.strftime("%H:%M") }}</span>
-            <div>{% if t %}{{ info_turno(t) }}{% else %}<small>Libre</small>{% endif %}</div>
+            <div>{% if t %}{{ info_turno(t) }}{% else %}{{ celda_libre(c, h) }} {% endif %}</div>
           </div>
         {% endfor %}
       </div>
     {% endfor %}
   </div>
   {% endif %}
+  {% for t in ocupados.values() %}
+<dialog id="turno-{{ t.id }}">
+  <article>
+    <header>
+      <button type="button" aria-label="Cerrar" rel="prev" data-cerrar></button>
+      <strong>{{ t.nombre_cliente }}</strong> · {{ t.hora_inicio.strftime("%H:%M") }} hs
+    </header>
+
+    <p>
+      <a href="https://wa.me/549{{ t.telefono_cliente }}" target="_blank" rel="noopener">{{ t.telefono_cliente }} (WhatsApp)</a><br>
+      {{ t.estado.etiqueta }} · Precio {{ t.precio | pesos }} · Pagó {{ t.monto_pagado | pesos }}
+      {% if t.resta %} · <strong>Resta {{ t.resta | pesos }}</strong>{% endif %}
+    </p>
+
+    {% if t.resta %}
+    <form method="post" action="{{ url_for('agenda.registrar_pago', turno_id=t.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <fieldset role="group">
+        <input type="number" name="monto" min="1" max="{{ t.resta | int }}" step="1" placeholder="Monto a cobrar $" required>
+        <button>Cobrar</button>
+      </fieldset>
+    </form>
+    {% endif %}
+
+    <form method="post" action="{{ url_for('agenda.cambiar_estado', turno_id=t.id) }}" class="acciones">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+       {% set textos = {
+        'CONFIRMADO': 'Confirmar sin seña',
+        'SENADO': 'Seña ' ~ (t.monto_sena - t.monto_pagado) | pesos,
+        'PAGADO': 'Cobrar todo ' ~ t.resta | pesos,
+        'CANCELADO': 'Cancelar turno',
+        } %}
+        {% for e in transiciones[t.estado] %}
+        <button name="estado" value="{{ e.name }}"
+            {% if e.name == 'CANCELADO' %}class="secondary outline" onclick="return confirm('¿Cancelar este turno?')"{% endif %}>
+            {{ textos[e.name] }}</button>
+        {% endfor %}
+      
+    </form>
+  </article>
+</dialog>
+{% endfor %}
+<dialog id="nuevo-turno">
+  <article>
+    <header>
+      <button type="button" aria-label="Cerrar" rel="prev" data-cerrar></button>
+      <strong>Nuevo turno</strong> · <span id="nuevo-titulo"></span>
+    </header>
+    <form method="post" action="{{ url_for('agenda.nuevo_turno') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="cancha_id">
+      <input type="hidden" name="hora">
+      <input type="hidden" name="fecha" value="{{ fecha.isoformat() }}">
+      <label>Nombre
+        <input type="text" name="nombre" maxlength="40" required autocomplete="off">
+      </label>
+      <label>Teléfono <small>(opcional)</small>
+        <input type="tel" name="telefono" inputmode="numeric" placeholder="2644123456" autocomplete="off">
+      </label>
+      <label>Cobrado ahora <small>(opcional)</small>
+        <input type="number" name="monto" min="0" step="1" placeholder="$0">
+      </label>
+      <button>Guardar turno</button>
+    </form>
+  </article>
+</dialog>
 {% endblock %}

@@ -7,6 +7,9 @@ from app import db
 from app.disponibilidad import cancelar_vencidos
 from app.models import Cancha, EstadoTurno, HorarioAtencion, Turno
 from app.tiempo import ahora_local
+from sqlalchemy.exc import IntegrityError
+from app.reservas import generar_codigo
+from app.validaciones import limpiar_nombre, limpiar_telefono
 
 bp = Blueprint("agenda", __name__, url_prefix="/admin/agenda")
 
@@ -45,6 +48,8 @@ TRANSICIONES = {
     EstadoTurno.SENADO: [EstadoTurno.PAGADO, EstadoTurno.CANCELADO],
     EstadoTurno.PAGADO: [EstadoTurno.CANCELADO],
     EstadoTurno.CANCELADO: [],
+    EstadoTurno.PENDIENTE_SENA: [EstadoTurno.CONFIRMADO, EstadoTurno.SENADO, EstadoTurno.PAGADO, EstadoTurno.CANCELADO],
+    EstadoTurno.CONFIRMADO: [EstadoTurno.SENADO, EstadoTurno.PAGADO, EstadoTurno.CANCELADO],
 }
 
 
@@ -82,3 +87,81 @@ def registrar_pago(turno_id):
         turno.registrar_pago(monto)
         db.session.commit()
     return redirect(url_for("agenda.ver", fecha=turno.fecha.isoformat()))
+
+@bp.route("/buscar")
+@login_required
+def buscar():
+    q = request.args.get("q", "").strip()
+    if not q:
+        return redirect(url_for("agenda.ver"))
+
+    # ¿Es un código de reserva? Vamos directo al turno.
+    turno = db.session.scalar(db.select(Turno).where(Turno.codigo_reserva == q.upper()))
+    if turno:
+        return redirect(url_for("agenda.ver", fecha=turno.fecha.isoformat(), abrir=turno.id))
+
+    # Si no, buscamos por nombre o teléfono (de hoy en adelante)
+    filtro = Turno.nombre_cliente.ilike(f"%{q}%")
+    digitos = "".join(c for c in q if c.isdigit())
+    if digitos:
+        filtro = db.or_(filtro, Turno.telefono_cliente.contains(digitos))
+    turnos = db.session.scalars(
+        db.select(Turno)
+        .where(filtro, Turno.fecha >= ahora_local().date(), Turno.estado != EstadoTurno.CANCELADO)
+        .order_by(Turno.fecha, Turno.hora_inicio)
+        .limit(20)
+    ).all()
+    if len(turnos) == 1:   # uno solo: lo abrimos directo
+        t = turnos[0]
+        return redirect(url_for("agenda.ver", fecha=t.fecha.isoformat(), abrir=t.id))
+    canchas = {c.id: c.nombre for c in db.session.scalars(db.select(Cancha))}
+    return render_template("agenda/buscar.html", q=q, turnos=turnos, canchas=canchas)
+
+@bp.route("/nuevo", methods=["POST"])
+@login_required
+def nuevo_turno():
+    """El admin carga un turno a mano: nace Confirmado (no vence)."""
+    cancha = db.session.get(Cancha, request.form.get("cancha_id", type=int) or 0)
+    try:
+        fecha = date.fromisoformat(request.form.get("fecha", ""))
+        hora = time.fromisoformat(request.form.get("hora", ""))
+    except ValueError:
+        cancha = None
+    if cancha is None:
+        flash("Turno inválido.")
+        return redirect(url_for("agenda.ver"))
+    volver = redirect(url_for("agenda.ver", fecha=fecha.isoformat()))
+
+    nombre = limpiar_nombre(request.form.get("nombre", ""))
+    tel_texto = request.form.get("telefono", "").strip()
+    telefono = limpiar_telefono(tel_texto) if tel_texto else ""   # opcional
+    monto = request.form.get("monto", type=int) or 0
+    precio = cancha.tipo.precio_para(hora)
+
+    if nombre is None:
+        flash("Escribí el nombre con letras (2 a 40).")
+        return volver
+    if telefono is None:
+        flash("Teléfono inválido (10 dígitos, ej 2644123456) o dejalo vacío.")
+        return volver
+    if not 0 <= monto <= precio:
+        flash("El monto cobrado no puede superar el precio.")
+        return volver
+
+    turno = Turno(
+        cancha_id=cancha.id, fecha=fecha, hora_inicio=hora,
+        nombre_cliente=nombre, telefono_cliente=telefono,
+        codigo_reserva=generar_codigo(),
+        precio=precio, monto_sena=cancha.tipo.monto_sena,
+        monto_pagado=0,                      # explícito: registrar_pago le suma
+        estado=EstadoTurno.CONFIRMADO,
+    )
+    if monto:
+        turno.registrar_pago(monto)          # pasa solo a Señado o Pagado
+    db.session.add(turno)
+    try:
+        db.session.commit()
+    except IntegrityError:
+        db.session.rollback()
+        flash("Ese horario se ocupó recién. Elegí otro.")
+    return volver

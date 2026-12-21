@@ -5,11 +5,13 @@ from datetime import date, time, timedelta
 from flask import Blueprint, flash, render_template, request, redirect, url_for
 
 from app import db, limiter
-from app.disponibilidad import horas_disponibles,  libres_por_tipo
+from app.disponibilidad import horas_disponibles,  libres_por_tipo, cancelar_vencidos
 from app.models import Cancha, Turno, EstadoTurno, TipoCancha
 from app.tiempo import ahora_local, turno_empezado
-from sqlalchemy.exc import IntegrityError
+from app.pagos import crear_link_pago
 from app.validaciones import limpiar_nombre, limpiar_telefono
+from app.pagos import confirmar_pago
+from sqlalchemy.exc import IntegrityError
 
 bp = Blueprint("reservas", __name__, url_prefix="/reservar")
 
@@ -157,5 +159,26 @@ def nuevo():
 @bp.route("/confirmado/<codigo>")
 def confirmado(codigo):
     turno = db.first_or_404(db.select(Turno).where(Turno.codigo_reserva == codigo))
+    recien_senado = confirmar_pago(turno) or request.args.get("ok") == "1"
     cancha = db.session.get(Cancha, turno.cancha_id)
-    return render_template("reservas/confirmado.html", turno=turno, cancha=cancha)
+    return render_template("reservas/confirmado.html", turno=turno, cancha=cancha, recien_senado=recien_senado)
+
+@bp.route("/estado/<codigo>")
+def estado(codigo):
+    """La consulta el ticket cada 15 s para saber si cambió el estado."""
+    cancelar_vencidos()
+    turno = db.first_or_404(db.select(Turno).where(Turno.codigo_reserva == codigo))
+    confirmar_pago(turno)
+    return {"estado": turno.estado.name}
+
+@bp.route("/pagar/<codigo>")
+def pagar(codigo):
+    turno = db.first_or_404(db.select(Turno).where(Turno.codigo_reserva == codigo))
+    if turno.estado != EstadoTurno.PENDIENTE_SENA:
+        flash("Esta reserva ya no está pendiente de seña.")
+        return redirect(url_for("reservas.confirmado", codigo=codigo))
+    cancha = db.session.get(Cancha, turno.cancha_id)
+    orden_id, link = crear_link_pago(turno, cancha, turno.monto_sena)
+    turno.mp_order_id = orden_id
+    db.session.commit()
+    return redirect(link)

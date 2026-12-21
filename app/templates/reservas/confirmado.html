@@ -1,29 +1,71 @@
 {% extends "base.html" %}
-{% block titulo %}Reserva confirmada{% endblock %}
+{% block titulo %}Tu reserva - {{ config.NOMBRE_COMPLEJO }}{% endblock %}
 {% block clase_body %}cesped{% endblock %}
 {% block contenido %}
-    <article class="ticket">
-        <header>   
-            <h1>¡Turno reservado!</h1>
-        </header>
-        <p>Tu código de reserva</p>
-        <p class="codigo">{{ turno.codigo_reserva }}</p>
-        <p>Guardalo, lo vas a necesitar para <a href="{{ url_for('reservas.cancelar', codigo=turno.codigo_reserva) }}">cancelar</a>.</p>
-        <hr>
-        <p><strong>{{ cancha.nombre }}</strong><br>
-            {{ turno.fecha.strftime("%d/%m/%Y") }} a las {{ turno.hora_inicio.strftime("%H:%M") }}</p>
-        <footer>
-            Para confirmarlo, pagá la seña de <strong>{{ turno.monto_sena | pesos }}</strong>.
-        {% if config.WHATSAPP_COMPLEJO %}
-            {% set mensaje = "Hola! Reservé " ~ cancha.nombre ~ " el " ~ turno.fecha.strftime("%d/%m") ~ " a las " ~ turno.hora_inicio.strftime("%H:%M") ~ ". Código: " ~ turno.codigo_reserva %}
-            <p class="centrado">
-                <a role="button" class="whatsapp" target="_blank" rel="noopener"
-                href="https://wa.me/{{ config.WHATSAPP_COMPLEJO }}?text={{ mensaje | urlencode }}">
-                <img src="{{ url_for('static', filename='img/whatsapp.svg') }}" alt="WhatsApp" width="24" height="24">  Avisar por WhatsApp
-                </a>
-            </p>
-        {% endif %}
-            <p class="centrado"><a role="button" class="outline" href="{{ url_for('reservas.elegir') }}">Reservar otro turno</a></p>
-        </footer>
-    </article>
+{% set estado = turno.estado.name %}
+<article class="ticket" data-estado="{{ estado }}"
+         data-url-estado="{{ url_for('reservas.estado', codigo=turno.codigo_reserva) }}">
+  <header>
+    {% if estado in ('SENADO', 'PAGADO', 'CONFIRMADO') %}
+      <div class="sello-ok {{ 'animado' if recien_senado }}"></div>
+    {% endif %}
+    <h1>
+      {% if estado == 'PENDIENTE_SENA' %}Turno apartado
+      {% elif estado == 'CONFIRMADO' %}¡Turno confirmado!
+      {% elif estado == 'SENADO' %}¡Seña confirmada!
+      {% elif estado == 'PAGADO' %}¡Turno pagado!
+      {% else %}Reserva cancelada{% endif %}
+    </h1>
+    {% if estado == 'PENDIENTE_SENA' %}
+      <span class="reloj">⏱ <b class="cuenta-regresiva" data-vence="{{ turno.vence_sena.isoformat() }}"></b> para señar</span>
+    {% endif %}
+  </header>
+
+  <p class="resumen">
+    <strong>{{ cancha.nombre }}</strong><br>
+    {{ turno.fecha.strftime("%d/%m/%Y") }} · {{ turno.hora_inicio.strftime("%H:%M") }} hs
+  </p>
+
+  {% if estado == 'PENDIENTE_SENA' %}
+    {% if turno.mp_order_id %}
+      <p class="aviso">No recibimos tu pago. Podés intentar de nuevo.</p>
+    {% endif %}
+    <p class="monto">Seña <strong>{{ turno.monto_sena | pesos }}</strong></p>
+
+    {% if config.MP_ACCESS_TOKEN %}
+      <a class="boton-mp" href="{{ url_for('reservas.pagar', codigo=turno.codigo_reserva) }}">
+        <img src="{{ url_for('static', filename='img/mercadopago.svg') }}" alt="Mercado Pago">
+        <span>Pagar con Mercado Pago</span>
+      </a>
+    {% endif %}
+
+    {% if config.WHATSAPP_COMPLEJO %}
+      {% set mensaje = "Hola! Reservé " ~ cancha.nombre ~ " el " ~ turno.fecha.strftime("%d/%m") ~ " a las " ~ turno.hora_inicio.strftime("%H:%M") ~ " y quiero pagar en efectivo. Código: " ~ turno.codigo_reserva %}
+      <p class="alternativa">
+        ¿Preferís efectivo?
+        <a target="_blank" rel="noopener"
+           href="https://wa.me/{{ config.WHATSAPP_COMPLEJO }}?text={{ mensaje | urlencode }}">Coordinalo por WhatsApp</a><br>
+        <small>Se confirma cuando el complejo te responda.</small>
+      </p>
+    {% endif %}
+
+  {% elif estado == 'CONFIRMADO' %}
+    <p>Abonás <strong>{{ turno.resta | pesos }}</strong> en el complejo. ¡Te esperamos!</p>
+  {% elif estado == 'SENADO' %}
+    <p>Pagaste {{ turno.monto_pagado | pesos }}. Resta <strong>{{ turno.resta | pesos }}</strong> en el complejo.</p>
+  {% elif estado == 'PAGADO' %}
+    <p>No tenés nada pendiente. ¡Te esperamos!</p>
+  {% else %}
+    <p>Este turno ya no está reservado.</p>
+  {% endif %}
+
+  <footer class="pie-ticket">
+    <span>Código <b class="codigo-chico">{{ turno.codigo_reserva }}</b></span>
+    {% if estado == 'PENDIENTE_SENA' %}
+      <a href="{{ url_for('reservas.cancelar', codigo=turno.codigo_reserva) }}">Cancelar</a>
+    {% else %}
+      <a href="{{ url_for('reservas.elegir') }}">Reservar otro turno</a>
+    {% endif %}
+  </footer>
+</article>
 {% endblock %}

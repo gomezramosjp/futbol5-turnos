@@ -1,4 +1,5 @@
 import os
+
 from dotenv import load_dotenv
 from flask import Flask, flash, redirect, url_for
 from flask_limiter import Limiter
@@ -24,7 +25,8 @@ db = SQLAlchemy(model_class=Base)
 migrate = Migrate()
 login_manager = LoginManager()
 csrf = CSRFProtect()
-limiter = Limiter(key_func=get_remote_address, storage_uri="memory://")    
+limiter = Limiter(key_func=get_remote_address, storage_uri="memory://")  
+  
 
 
 
@@ -37,6 +39,8 @@ def create_app():
     app.config["SECRET_KEY"] = os.environ["SECRET_KEY"]
     app.config["NOMBRE_COMPLEJO"] = os.environ.get("NOMBRE_COMPLEJO", "Fútbol 5")
     app.config["WHATSAPP_COMPLEJO"] = os.environ.get("WHATSAPP_COMPLEJO", "")
+    app.config["MP_ACCESS_TOKEN"] = os.environ.get("MP_ACCESS_TOKEN", "")
+    app.config["MP_WEBHOOK_SECRET"] = os.environ.get("MP_WEBHOOK_SECRET", "")
     login_manager.init_app(app)
     csrf.init_app(app)
     limiter.init_app(app)
@@ -46,7 +50,7 @@ def create_app():
         flash("Hiciste muchas reservas seguidas. Probá de nuevo más tarde.")
         return redirect(url_for("reservas.elegir"))
 
-    from app import models  # noqa: F401
+    from app import models, pagos  # noqa: F401
     from app.comandos import crear_admin
     from app.agenda import bp as agenda_bp
     from app.auth import bp as auth_bp
@@ -56,7 +60,7 @@ def create_app():
     from app.tipos import bp as tipos_bp
     from app.reservas import bp as reservas_bp
 
-
+    app.register_blueprint(pagos.bp)
     app.register_blueprint(agenda_bp)
     app.register_blueprint(auth_bp)
     app.register_blueprint(canchas_bp)
