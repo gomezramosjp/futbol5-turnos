@@ -86,3 +86,7 @@ Cubren la asignación de canchas sin turnos repetidos, el vencimiento de la señ
 ## Autor
 
 **Juan Pablo Gómez Ramos**, estudiante de la Licenciatura en Sistemas de Información (UNSJ, San Juan, Argentina). [LinkedIn](https://www.linkedin.com/in/jpgramos/)
+
+## Licencia
+
+© 2026 Juan Pablo Gómez Ramos. Todos los derechos reservados. El código se publica como muestra de portfolio y no se permite su uso comercial sin autorización.
