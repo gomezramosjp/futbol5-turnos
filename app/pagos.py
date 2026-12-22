@@ -14,6 +14,7 @@ def crear_link_pago(turno, cancha, monto):
     """Crea la orden en MP y devuelve el link para pagar."""
     sdk = mercadopago.SDK(current_app.config["MP_ACCESS_TOKEN"])
     volver = url_for("reservas.confirmado", codigo=turno.codigo_reserva, _external=True)
+    volver_ok = url_for("reservas.confirmado", codigo=turno.codigo_reserva, ok=1, _external=True)
     quedan = turno.creado_en + PLAZO_SENA - ahora_local()
     minutos = max(int(quedan.total_seconds() // 60), 1)
     importe = f"{monto:.2f}"  # Orders pide el monto como texto: "15000.00"
@@ -28,7 +29,7 @@ def crear_link_pago(turno, cancha, monto):
             "quantity": 1,
         }],
         "config": {"online": {
-            "success_url": volver, "failure_url": volver, "pending_url": volver,
+            "success_url": volver_ok, "failure_url": volver, "pending_url": volver,
             "auto_return": "approved",
         }},
         "expiration_time": f"PT{minutos}M",  # ej "PT95M" = vence en 95 minutos
