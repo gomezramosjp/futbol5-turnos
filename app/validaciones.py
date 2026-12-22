@@ -5,8 +5,8 @@ CELULAR_OK = re.compile(r"[1-3]\d{9}")  # 10 dígitos, área 11/2xx/3xx
  
  
 def limpiar_nombre(texto):
-    """Nombre prolijo o None si no es válido."""
-    nombre = " ".join(texto.split())  # saca espacios de más
+    """Nombre normalizado o None si no es válido."""
+    nombre = " ".join(texto.split())
     if NOMBRE_OK.fullmatch(nombre):
         return nombre
     return None
@@ -32,5 +32,5 @@ def limpiar_telefono(texto):
         digitos = digitos[2:]
     digitos = digitos.lstrip("0")
     if CELULAR_OK.fullmatch(digitos) and len(set(digitos)) > 2:
-        return digitos  # el set descarta cosas tipo 1111111111
+        return digitos  # el set descarta números como 1111111111
     return None

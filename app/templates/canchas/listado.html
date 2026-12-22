@@ -6,7 +6,7 @@
     <a href="{{ url_for('canchas.nueva') }}" role="button">+ Nueva cancha</a>
   </div>
  
-  {# Píldoras: "Todas" + una por tipo (solo si hay más de un tipo) #}
+  {# Filtro por tipo (solo si hay más de uno) #}
   {% if tipos | length > 1 %}
     <div class="pildoras segmento" data-param="tipo_id" data-zona="#zona-canchas">
       <span class="indicador"></span>
@@ -19,7 +19,7 @@
     </div>
   {% endif %}
  
-  {# Desde acá hasta el final cambia al tocar otra píldora #}
+  {# Zona que app.js reemplaza al cambiar de tipo #}
   <div id="zona-canchas">
  
   {% if canchas %}

@@ -2,7 +2,6 @@ import os
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
-# Constantes
 ZONA_HORARIA = ZoneInfo("America/Argentina/San_Juan")
 LIMITE_CANCELACION = timedelta(hours=6)
 PLAZO_SENA = timedelta(minutes=int(os.environ.get("PLAZO_SENA_MINUTOS", 15)))

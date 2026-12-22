@@ -7,7 +7,7 @@ from app.tiempo import ahora_local
 
 
 def turno_creado_hace(minutos, fecha, estado=EstadoTurno.PENDIENTE_SENA):
-    """Guarda un turno como si lo hubieran reservado hace esos minutos."""
+    """Guarda un turno creado hace esa cantidad de minutos."""
     cancha = db.session.scalar(db.select(Cancha).where(Cancha.nombre == "Cancha 1"))
     turno = Turno(
         cancha_id=cancha.id, fecha=fecha, hora_inicio=time(20),

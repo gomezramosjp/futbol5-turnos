@@ -78,11 +78,11 @@ def elegir():
     hoy = ahora_local().date()
     dias = [hoy + timedelta(days=i) for i in range(DIAS_A_MOSTRAR)]
 
-    # Tipo: el que pidió, si existe; si no, el primero
+    # Tipo pedido o, si no existe, el primero
     tipo_id = request.args.get("tipo_id", type=int)
     tipo = next((t for t in tipos if t.id == tipo_id), tipos[0] if tipos else None)
 
-    # Fecha: la que pidió, si está dentro de los días que mostramos; si no, hoy
+    # Fecha pedida si está dentro de los días disponibles; si no, hoy
     try:
         fecha = date.fromisoformat(request.args.get("fecha", ""))
     except ValueError:
@@ -128,7 +128,7 @@ def leer_datos(form):
 
 
 def turno_previo(args):
-    """Reserva pendiente que ESTE navegador ya hizo para ese mismo horario."""
+    """Reserva pendiente hecha desde el mismo navegador para ese horario."""
     codigo = session.get("ultima_reserva")
     if not codigo:
         return None
@@ -179,7 +179,7 @@ def nuevo():
                 try:
                     db.session.commit()
                 except IntegrityError:
-                    db.session.rollback()  # otro la ganó: probamos la siguiente
+                    db.session.rollback()  # otra reserva la ocupó antes: se prueba la siguiente
                 else:
                     session["ultima_reserva"] = turno.codigo_reserva    
                     return redirect(url_for("reservas.confirmado", codigo=turno.codigo_reserva))
@@ -209,7 +209,7 @@ def corregir(codigo):
 
 @bp.route("/estado/<codigo>")
 def estado(codigo):
-    """La consulta el ticket cada 15 s para saber si cambió el estado."""
+    """Estado del turno; el ticket lo consulta cada 15 s."""
     cancelar_vencidos()
     turno = db.first_or_404(db.select(Turno).where(Turno.codigo_reserva == codigo))
     confirmar_pago(turno)
@@ -218,11 +218,11 @@ def estado(codigo):
 @bp.route("/pagar/<codigo>")
 def pagar(codigo):
     turno = db.first_or_404(db.select(Turno).where(Turno.codigo_reserva == codigo))
-    confirmar_pago(turno)          # primero preguntamos a MP si ya pagó
+    confirmar_pago(turno)          # por si ya pagó y todavía no llegó el webhook
     if turno.estado != EstadoTurno.PENDIENTE_SENA:
         flash("Esta reserva ya no está pendiente de seña.")
         return redirect(url_for("reservas.confirmado", codigo=codigo))
-    link = link_vigente(turno)     # si ya hay una orden sin pagar, la reusamos
+    link = link_vigente(turno)     # reutiliza la orden sin pagar, si existe
     if not link:
         cancha = db.session.get(Cancha, turno.cancha_id)
         orden_id, link = crear_link_pago(turno, cancha, turno.monto_sena)

@@ -2,7 +2,7 @@
 {% block titulo %}Tipo de cancha - {{ config.NOMBRE_COMPLEJO }}{% endblock %}
 {% block contenido %}
   <h1>{{ "Editar " ~ tipo.nombre if tipo else "Nuevo tipo de cancha" }}</h1>
-  {# Si el POST falló, mostramos lo que escribió; si no, lo que hay en la base #}
+  {# Si el POST falló, conserva lo ingresado; si no, muestra lo guardado #}
   {% set v = request.form if request.method == "POST" else {} %}
   <article>
   <form method="post">

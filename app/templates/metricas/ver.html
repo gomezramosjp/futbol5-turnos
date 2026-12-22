@@ -32,7 +32,7 @@
 {% block contenido %}
   <div class="encabezado">
     <h1>Métricas</h1>
-    {# Píldoras: "Todos" + un tipo por píldora (solo si hay más de uno) #}
+    {# Filtro por tipo (solo si hay más de uno) #}
     {% if tipos | length > 1 %}
       <div class="pildoras segmento" data-param="tipo_id" data-zona="#zona-metricas">
         <span class="indicador"></span>
@@ -46,7 +46,7 @@
     {% endif %}
   </div>
 
-  {# Desde acá hasta el final cambia al tocar otro tipo, sin recargar #}
+  {# Zona que app.js reemplaza al cambiar de tipo #}
   <div id="zona-metricas">
   <div class="mes-nav">
     <a href="{{ url_for('metricas.ver', mes=anterior, tipo_id=tipo.id if tipo else None) }}" aria-label="Mes anterior">‹</a>
@@ -110,7 +110,6 @@
     </table>
     </div>
   </article>
-  <!-- Va en ver.html, ANTES del "</div>{# fin zona-metricas #}" -->
   <article>
     <h3>Clientes frecuentes</h3>
     {% if clientes %}
@@ -136,5 +135,5 @@
     {% endif %}
   </article>
 
-  </div>{# fin zona-metricas #}
+  </div>{# fin de #zona-metricas #}
 {% endblock %}

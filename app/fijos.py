@@ -24,7 +24,7 @@ def listar():
 
 
 def leer_fijo(form):
-    """Arma un TurnoFijo con lo que mandó el form, o None (y deja el flash)."""
+    """Crea un TurnoFijo con los datos del form, o None (y deja el mensaje de error)."""
     tipo = db.session.get(TipoCancha, form.get("tipo_id", type=int) or 0)
     dia = form.get("dia_semana", type=int)
     hora = form.get("hora", type=int)
@@ -61,7 +61,7 @@ def leer_fijo(form):
 
 
 def fechas_salteadas(fijo):
-    """Fechas próximas en que le tocaba jugar pero el lugar ya estaba ocupado."""
+    """Próximas fechas del turno fijo sin cancha disponible."""
     ahora = ahora_local()
     tiene_turno = set(db.session.scalars(
         db.select(Turno.fecha).where(Turno.turno_fijo_id == fijo.id)
@@ -100,7 +100,7 @@ def nuevo():
 @bp.route("/<int:fijo_id>/baja", methods=["POST"])
 @login_required
 def baja(fijo_id):
-    """Lo da de baja y libera los turnos que todavía no se pagaron."""
+    """Da de baja el turno fijo y libera los turnos sin pagar."""
     fijo = db.get_or_404(TurnoFijo, fijo_id)
     ahora = ahora_local()
     fijo.activo = False

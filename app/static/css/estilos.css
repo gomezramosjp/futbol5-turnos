@@ -252,7 +252,7 @@ nav { view-transition-name: encabezado; }
 @media (max-width: 768px) {
   nav { flex-wrap: wrap; }
 
-  /* --- Botón: 3 rayitas que se convierten en X --- */
+  /* --- Botón: ícono de menú que se convierte en X --- */
   .boton-menu {
     display: flex;
     flex-direction: column;
@@ -278,7 +278,7 @@ nav { view-transition-name: encabezado; }
   nav.abierto .boton-menu span:nth-child(2) { opacity: 0; }
   nav.abierto .boton-menu span:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
 
-  /* --- Menú: se despliega deslizando hacia abajo --- */
+  /* --- Menú desplegable --- */
   .menu-admin {
     display: flex;
     flex-direction: column;
@@ -301,7 +301,6 @@ nav { view-transition-name: encabezado; }
     transition: max-height 0.35s ease, opacity 0.25s ease, margin 0.35s ease;
   }
 
-  /* Los links bajan un poquito al aparecer */
   .menu-admin li {
     padding: 0;
     transform: translateY(-8px);
@@ -324,7 +323,7 @@ nav { view-transition-name: encabezado; }
   button.salir { padding: 0.7rem 1rem; }
 }
 
-/* Respeta a quien pidió "menos movimiento" en su sistema */
+/* Respeta la preferencia de movimiento reducido del sistema */
 @media (prefers-reduced-motion: reduce) {
   .boton-menu span, .menu-admin, .menu-admin li { transition: none; }
 }
@@ -347,7 +346,7 @@ body > main { flex: 1; }
   .agenda-movil { display: block; }
 }
 
-/* Pestañas de canchas: se deslizan de costado si no entran */
+/* Pestañas de canchas, con scroll horizontal */
 .pestanas {
   display: flex;
   gap: 0.5rem;
@@ -381,7 +380,7 @@ body > main { flex: 1; }
   padding-inline: 1.1rem;
 }
  
-/* Fecha: mostramos nuestro texto y el input de fecha invisible encima */
+/* Fecha: texto propio con el input de fecha invisible encima */
 .navegar-fecha .selector-fecha {
   position: relative;
   flex: 1 1 auto;
@@ -409,7 +408,7 @@ body > main { flex: 1; }
   .leyenda { display: none; }
 }
  
-/* Cada hora es una tarjetita; toma el color del estado (y la barra) */
+/* Cada hora es una tarjeta con el color del estado */
 .fila-turno {
   display: flex;
   gap: 1rem;
@@ -476,7 +475,7 @@ body > main { flex: 1; }
   border-radius: 999px;
   pointer-events: none;
 }
-/* Solo se anima cuando el usuario toca (no al cargar la página) */
+/* Se anima solo al elegir una opción, no al cargar la página */
 .indicador.animado { transition: left 0.25s ease, width 0.25s ease; }
 .segmento .indicador {
   background: #ffffff;
@@ -524,11 +523,11 @@ body > main { flex: 1; }
   color: #92400e;
   font-size: 0.9rem;
 }
-.cuenta-regresiva { font-variant-numeric: tabular-nums; }  /* los números no "bailan" */
+.cuenta-regresiva { font-variant-numeric: tabular-nums; }  /* evita que el ancho cambie con cada segundo */
  
 .resumen { margin-bottom: 1rem; }
 .monto   { font-size: 1.25rem; margin-bottom: 0.75rem; }
-.ticket .aviso {            /* en el ticket, una línea roja chica (no la caja) */
+.ticket .aviso {
   background: none;
   border: 0;
   padding: 0;
@@ -539,11 +538,11 @@ body > main { flex: 1; }
 .ticket .aviso.procesando { color: #b45309; }
 
 .boton-mp {
-    padding: 0.25rem 2rem;        /* más aire a los costados para que la curva no corte el logo */
-  border-radius: 999px;        /* bordes totalmente redondos, como las píldoras */
+    padding: 0.25rem 2rem;        /* evita que el borde redondeado corte el logo */
+  border-radius: 999px;
   display: flex;
-  width: fit-content;          /* mide lo que mide el logo, no todo el ancho */
-  margin: 0 auto;              /* centrado */
+  width: fit-content;
+  margin: 0 auto;
   border: 2px solid #009ee3;
   background: #fff;
   text-decoration: none;
@@ -583,9 +582,9 @@ body > main { flex: 1; }
   cursor: pointer;
   transition: background-color 0.15s ease;
 }
-.agenda-movil .celda-turno { padding: 0 2rem 0 0; }   /* en el celu la tarjeta ya tiene padding */
+.agenda-movil .celda-turno { padding: 0 2rem 0 0; }   /* la tarjeta ya tiene padding */
  
-.celda-turno::after {                  /* flechita "›" a la derecha */
+.celda-turno::after {
   content: "›";
   position: absolute;
   right: 0.75rem;
@@ -600,7 +599,7 @@ body > main { flex: 1; }
 .celda-turno:active        { background: rgba(0, 0, 0, 0.09); }
 .celda-turno:focus-visible { outline: 2px solid var(--pico-primary); outline-offset: -2px; }
  
-/* ---------- Ventanita de acciones ---------- */
+/* ---------- Diálogo de acciones ---------- */
 dialog article { max-width: 460px; }
 dialog .acciones {
   display: flex;
@@ -615,13 +614,13 @@ dialog .acciones button {
   padding: 0.6rem 1rem;
   font-size: 0.95rem;
 }
-/* cada botón con el color del estado al que lleva */
+/* Cada botón usa el color del estado que asigna */
 dialog .acciones button[value="CONFIRMADO"] { background: #7c3aed; border-color: #7c3aed; }
 dialog .acciones button[value="SENADO"]     { background: #2563eb; border-color: #2563eb; }
 dialog .acciones button[value="PAGADO"]     { background: #16a34a; border-color: #16a34a; }
 dialog .acciones button[value="CANCELADO"]  { background: transparent; border-color: #dc2626; color: #dc2626; }
 dialog .acciones button:hover               { filter: brightness(0.92); }
-/* "Cobrar" (monto parcial) queda neutro: es una acción secundaria */
+/* "Cobrar" (monto parcial) es una acción secundaria */
 dialog form:not(.acciones) button { background: #374151; border-color: #374151; }
  
 .agenda td:has(.celda-libre) { padding: 0; }
@@ -652,7 +651,7 @@ dialog form:not(.acciones) button { background: #374151; border-color: #374151; 
 }
 .agenda td .celda-libre {
   position: absolute;
-  inset: 0;                  /* arriba, abajo, izquierda y derecha en 0 */
+  inset: 0;
 }
 
 .corregir         { margin-top: 1rem; font-size: 0.9rem; text-align: left; }
@@ -672,13 +671,13 @@ dialog form:not(.acciones) button { background: #374151; border-color: #374151; 
   width: fit-content;
 }
 
-/* ---------- Tablas del admin: en el celu cada fila es una tarjeta ---------- */
+/* ---------- Tablas del admin: en móvil cada fila es una tarjeta ---------- */
 @media (max-width: 768px) {
-  .tabla-movil thead { display: none; }              /* los títulos ya no hacen falta */
+  .tabla-movil thead { display: none; }
   .tabla-movil, .tabla-movil tbody { display: block; }
   .tabla-movil tr {
-    display: flex;                                   /* la fila pasa a ser una cajita flexible */
-    flex-wrap: wrap;                                 /* lo que no entra baja a otra línea */
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 0.25rem 1rem;
     padding: 0.9rem 0;
@@ -689,17 +688,17 @@ dialog form:not(.acciones) button { background: #374151; border-color: #374151; 
     display: block;
     padding: 0;
     border: 0;
-    background: none !important;                     /* saca el rayado de .striped */
+    background: none !important;                     /* anula el rayado de .striped */
   }
-  .tabla-movil td:first-child { flex-basis: 100%; font-size: 1.05rem; }  /* título arriba */
-  .tabla-movil td:last-child  { flex-basis: 100%; margin-top: 0.5rem; }  /* botones abajo */
-  .tabla-movil td[data-label]::before {              /* etiqueta chiquita gris, si la celda la tiene */
+  .tabla-movil td:first-child { flex-basis: 100%; font-size: 1.05rem; }
+  .tabla-movil td:last-child  { flex-basis: 100%; margin-top: 0.5rem; }
+  .tabla-movil td[data-label]::before {
     content: attr(data-label) " ";
     color: var(--pico-muted-color);
     font-size: 0.85rem;
   }
   .tabla-movil .acciones { justify-content: flex-start; }
-  .tabla-movil .acciones > * { flex: 1 1 0; }        /* botones del mismo ancho */
+  .tabla-movil .acciones > * { flex: 1 1 0; }
   .tabla-movil .acciones button,
   .tabla-movil .acciones [role="button"] { width: 100%; padding-block: 0.5rem; }
 }

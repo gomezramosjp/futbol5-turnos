@@ -8,10 +8,10 @@ from app.pagos import confirmar_pago
 
 
 class MPFalso:
-    """Se hace pasar por el SDK de Mercado Pago, sin internet."""
+    """Reemplaza al SDK de Mercado Pago, sin conexión."""
 
     def __init__(self):
-        self.estado = "created"       # la orden existe, pero nadie la pagó
+        self.estado = "created"       # orden creada, sin pagar
         self.ordenes_creadas = 0
 
     def order(self):
@@ -37,7 +37,7 @@ class MPFalso:
 
 @pytest.fixture
 def mp(monkeypatch):
-    """Cambia el SDK real por el falso mientras dura el test."""
+    """Reemplaza el SDK real por el falso durante el test."""
     falso = MPFalso()
     monkeypatch.setattr("app.pagos.mercadopago.SDK", lambda token: falso)
     return falso
@@ -65,9 +65,9 @@ def test_si_no_pago_sigue_pendiente(mp, cliente, turno):
 
 def test_la_sena_se_registra_una_sola_vez(mp, cliente, turno):
     cliente.get("/reservar/pagar/ABCD2345")
-    mp.estado = "processed"           # el cliente pagó
+    mp.estado = "processed"
     confirmar_pago(turno)
-    confirmar_pago(turno)             # MP puede avisar dos veces
+    confirmar_pago(turno)             # MP puede notificar dos veces
     assert turno.estado == EstadoTurno.SENADO
     assert turno.monto_pagado == 5000
 
@@ -81,6 +81,6 @@ def test_tocar_pagar_dos_veces_usa_la_misma_orden(mp, cliente, turno):
 def test_si_ya_pago_no_se_le_cobra_de_nuevo(mp, cliente, turno):
     cliente.get("/reservar/pagar/ABCD2345")
     mp.estado = "processed"
-    cliente.get("/reservar/pagar/ABCD2345")   # vuelve a una pestaña vieja
+    cliente.get("/reservar/pagar/ABCD2345")   # reintento desde una página desactualizada
     assert mp.ordenes_creadas == 1
     assert turno.estado == EstadoTurno.SENADO

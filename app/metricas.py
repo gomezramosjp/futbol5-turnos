@@ -18,7 +18,7 @@ MESES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio",
  
  
 def leer_mes(texto):
-    """'2026-12' -> date(2026, 12, 1). Si viene mal, el mes actual."""
+    """'2026-12' -> date(2026, 12, 1). Si es inválido, el mes actual."""
     try:
         anio, mes = texto.split("-")
         return date(int(anio), int(mes), 1)
@@ -27,7 +27,7 @@ def leer_mes(texto):
  
  
 def mes_siguiente(primero):
-    """Primer día del mes que viene (el día 28 + 4 siempre cae en el otro mes)."""
+    """Primer día del mes siguiente (el día 28 + 4 siempre cae en ese mes)."""
     return (primero.replace(day=28) + timedelta(days=4)).replace(day=1)
  
  
@@ -50,7 +50,7 @@ def ver():
     veces = dias_del_mes(desde, hasta)
     horarios = {h.dia_semana: h for h in db.session.scalars(db.select(HorarioAtencion))}
  
-    # Tipos con alguna cancha activa. tipo = None quiere decir "Todos"
+    # Tipos con alguna cancha activa. tipo = None: todos
     tipos = db.session.scalars(
         db.select(TipoCancha)
         .where(TipoCancha.id.in_(db.select(Cancha.tipo_id).where(Cancha.activa)))
@@ -58,7 +58,7 @@ def ver():
     tipo_id = request.args.get("tipo_id", type=int)
     tipo = next((t for t in tipos if t.id == tipo_id), None)
  
-    # Filtros que se repiten en todas las consultas
+    # Filtros comunes a todas las consultas
     del_mes = (Turno.fecha >= desde, Turno.fecha < hasta)
     activo = Turno.estado != EstadoTurno.CANCELADO
     if tipo:
@@ -67,11 +67,11 @@ def ver():
     else:
         de_tipo = cancha_de_tipo = true()   # sin filtro
  
-    # 1) Plata que entró por turnos de este mes (aunque después se hayan cancelado)
+    # 1) Ingresos por turnos del mes (incluye los cancelados después de pagar)
     cobrado = db.session.scalar(
         db.select(func.coalesce(func.sum(Turno.monto_pagado), 0)).where(*del_mes, de_tipo))
  
-    # 2) Lo que falta cobrar de los turnos que siguen en pie
+    # 2) Saldo pendiente de los turnos vigentes
     por_cobrar = db.session.scalar(
         db.select(func.coalesce(func.sum(Turno.precio - Turno.monto_pagado), 0))
         .where(*del_mes, activo, de_tipo))

@@ -40,7 +40,7 @@ def ver():
         .where(TipoCancha.id.in_(db.select(Cancha.tipo_id).where(visible)))
         .order_by(TipoCancha.nombre)
     ).all()
-    # Tipo: el que pidió, si existe; si no, el primero
+    # Tipo pedido o, si no existe, el primero
     tipo_id = request.args.get("tipo_id", type=int)
     tipo = next((t for t in tipos if t.id == tipo_id), tipos[0] if tipos else None)
  
@@ -57,7 +57,6 @@ def ver():
     if horario:
         horas = [time(h) for h in range(horario.hora_apertura, horario.hora_cierre)]
  
-    # Solo los turnos de las canchas que mostramos
     turnos = db.session.scalars(
         db.select(Turno).where(
             Turno.fecha == fecha,
@@ -111,7 +110,7 @@ def cambiar_estado(turno_id):
 @login_required
 def registrar_pago(turno_id):
     turno = db.get_or_404(Turno, turno_id)
-    monto = request.form.get("monto", type=int)  # None si no es número
+    monto = request.form.get("monto", type=int)
     if turno.estado == EstadoTurno.CANCELADO or monto is None or not 0 < monto <= turno.resta:
         flash("Monto inválido.")
     else:
@@ -126,12 +125,12 @@ def buscar():
     if not q:
         return redirect(url_for("agenda.ver"))
  
-    # ¿Es un código de reserva? Vamos directo al turno.
+    # Un código de reserva abre directamente el turno
     turno = db.session.scalar(db.select(Turno).where(Turno.codigo_reserva == q.upper()))
     if turno:
         return volver_a_agenda(turno.fecha, turno.cancha_id, abrir=turno.id)
  
-    # Si no, buscamos por nombre o teléfono (de hoy en adelante)
+    # Si no, búsqueda por nombre o teléfono (de hoy en adelante)
     filtro = Turno.nombre_cliente.ilike(f"%{q}%")
     digitos = "".join(c for c in q if c.isdigit())
     if digitos:
@@ -142,7 +141,7 @@ def buscar():
         .order_by(Turno.fecha, Turno.hora_inicio)
         .limit(20)
     ).all()
-    if len(turnos) == 1:   # uno solo: lo abrimos directo
+    if len(turnos) == 1:   # único resultado: abre directamente el turno
         t = turnos[0]
         return volver_a_agenda(t.fecha, t.cancha_id, abrir=t.id)
     canchas = {c.id: c.nombre for c in db.session.scalars(db.select(Cancha))}
@@ -151,7 +150,7 @@ def buscar():
 @bp.route("/nuevo", methods=["POST"])
 @login_required
 def nuevo_turno():
-    """El admin carga un turno a mano: nace Confirmado (no vence)."""
+    """Carga manual del admin: el turno se crea Confirmado (no vence)."""
     cancha = db.session.get(Cancha, request.form.get("cancha_id", type=int) or 0)
     try:
         fecha = date.fromisoformat(request.form.get("fecha", ""))
@@ -184,11 +183,11 @@ def nuevo_turno():
         nombre_cliente=nombre, telefono_cliente=telefono,
         codigo_reserva=generar_codigo(),
         precio=precio, monto_sena=cancha.tipo.monto_sena,
-        monto_pagado=0,                      # explícito: registrar_pago le suma
+        monto_pagado=0,                      # registrar_pago suma sobre este valor
         estado=EstadoTurno.CONFIRMADO,
     )
     if monto:
-        turno.registrar_pago(monto)          # pasa solo a Señado o Pagado
+        turno.registrar_pago(monto)          # actualiza el estado a Señado o Pagado
     db.session.add(turno)
     try:
         db.session.commit()

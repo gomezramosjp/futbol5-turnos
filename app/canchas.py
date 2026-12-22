@@ -36,16 +36,15 @@ def nombre_sugerido():
 @login_required
 def listar():
     canchas = db.session.scalars(db.select(Cancha)).all()
-    # Los tipos que tienen alguna cancha, aunque esté inactiva
+    # Tipos con alguna cancha, aunque esté inactiva
     tipos_usados = sorted({c.tipo for c in canchas}, key=lambda t: orden_natural(t.nombre))
  
-    # tipo = None quiere decir "Todas"
+    # tipo = None: todas
     tipo_id = request.args.get("tipo_id", type=int)
     tipo = next((t for t in tipos_usados if t.id == tipo_id), None)
     if tipo:
         canchas = [c for c in canchas if c.tipo_id == tipo.id]
  
-    # Primero por tipo y, dentro de cada tipo, por nombre
     canchas = sorted(canchas, key=lambda c: (orden_natural(c.tipo.nombre), orden_natural(c.nombre)))
     return render_template("canchas/listado.html", canchas=canchas,
                            tipos=tipos_usados, tipo=tipo)
@@ -100,5 +99,5 @@ def cambiar_estado(id):
         flash(f"{cancha.nombre} reactivada.")
     else:
         flash(f"{cancha.nombre} dada de baja.")
-    # Vuelve a la misma píldora en la que estaba
+    # Conserva el filtro por tipo
     return redirect(url_for("canchas.listar", tipo_id=request.args.get("tipo_id", type=int)))

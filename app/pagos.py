@@ -32,7 +32,7 @@ def crear_link_pago(turno, cancha, monto):
             "success_url": volver_ok, "failure_url": volver, "pending_url": volver,
             "auto_return": "approved",
         }},
-        "expiration_time": f"PT{minutos}M",  # ej "PT95M" = vence en 95 minutos
+        "expiration_time": f"PT{minutos}M",  # formato ISO 8601: "PT95M" = 95 minutos
     }
     respuesta = sdk.order().create(datos)
     if respuesta["status"] not in (200, 201):
@@ -60,7 +60,7 @@ def link_vigente(turno):
     return None
 
 def confirmar_pago(turno):
-    """Pregunta a MP si la orden está pagada. Si lo está, registra la seña."""
+    """Consulta en MP si la orden está pagada y, si lo está, registra la seña."""
     if not turno.mp_order_id or turno.estado != EstadoTurno.PENDIENTE_SENA:
         return False
     sdk = mercadopago.SDK(current_app.config["MP_ACCESS_TOKEN"])
@@ -79,11 +79,11 @@ def confirmar_pago(turno):
     return orden.get("status")   # "processed", "processing", "failed"...
 
 @bp.route("/webhook", methods=["POST"])
-@csrf.exempt                      # MP no tiene nuestro token CSRF; lo protege la firma
+@csrf.exempt                      # MP no envía token CSRF; la autenticidad la da la firma
 def webhook():
     data_id = request.args.get("data.id", "")
 
-    # ¿De verdad lo manda Mercado Pago? Verificamos la firma con la clave secreta.
+    # Verifica con la clave secreta que la notificación sea de Mercado Pago
     try:
         WebhookSignatureValidator.validate(
             request.headers.get("x-signature"),
@@ -102,6 +102,6 @@ def webhook():
             db.select(Turno).where(Turno.codigo_reserva == orden.get("external_reference"))
         )
         if turno:
-            turno.mp_order_id = orden["id"]   # por si tocó "pagar" dos veces
-            confirmar_pago(turno)             # la misma función de siempre: no cobra doble
-    return "", 200                            # MP necesita un 200 rápido
+            turno.mp_order_id = orden["id"]   # puede haber más de una orden por turno
+            confirmar_pago(turno)             # no registra dos veces el mismo pago
+    return "", 200                            # MP reintenta si no recibe un 200 rápido

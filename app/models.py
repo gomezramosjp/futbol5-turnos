@@ -143,7 +143,7 @@ class Turno(db.Model):
             postgresql_where=text("estado <> 'CANCELADO'"),
         ),
         Index("ix_turno_fecha", "fecha"),                          # agenda y métricas
-        Index("ix_turno_fijo_fecha", "turno_fijo_id", "fecha"),    # ¿este fijo ya se cargó?
+        Index("ix_turno_fijo_fecha", "turno_fijo_id", "fecha"),    # generación de turnos fijos
         Index("ix_turno_pendiente", "creado_en",                   # señas vencidas
             postgresql_where=text("estado = 'PENDIENTE_SENA'")),
         CheckConstraint("precio > 0", name="ck_turno_precio_positivo"),
@@ -169,7 +169,7 @@ class Turno(db.Model):
         return self.precio - self.monto_pagado
 
     def registrar_pago(self, monto):
-        """Suma un pago y actualiza el estado solo."""
+        """Suma un pago y actualiza el estado."""
         self.monto_pagado += monto
         if self.monto_pagado >= self.precio:
             self.estado = EstadoTurno.PAGADO

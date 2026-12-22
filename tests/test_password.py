@@ -7,7 +7,7 @@ from app.models import Administrador
 
 @pytest.fixture
 def admin(cliente):
-    """Un admin que ya inició sesión en el navegador de prueba."""
+    """Admin con la sesión iniciada."""
     admin = Administrador(usuario="admin", password_hash=generate_password_hash("vieja123"))
     db.session.add(admin)
     db.session.commit()
@@ -26,8 +26,8 @@ def test_cambia_la_password(cliente, admin):
 
 
 @pytest.mark.parametrize("actual, nueva, repetida", [
-    ("equivocada", "nueva12345", "nueva12345"),   # no sabe la actual
-    ("vieja123", "corta", "corta"),               # menos de 8
+    ("equivocada", "nueva12345", "nueva12345"),   # contraseña actual incorrecta
+    ("vieja123", "corta", "corta"),               # menos de 8 caracteres
     ("vieja123", "nueva12345", "otra123456"),     # no coinciden
 ])
 def test_datos_malos_no_cambian_nada(cliente, admin, actual, nueva, repetida):

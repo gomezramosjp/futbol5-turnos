@@ -1,12 +1,12 @@
-// OJO: en la agenda, parte de la página se reemplaza con fetch.
-// Por eso los clics se escuchan en "document" (delegación):
-// así funcionan también con los botones nuevos que llegan.
+// En la agenda, parte de la página se reemplaza con fetch.
+// Por eso los clics se escuchan en document (delegación):
+// así funcionan también con los elementos nuevos.
  
 document.addEventListener("click", function (evento) {
   var input = evento.target.closest('input[type="date"]');
   if (input && input.showPicker) input.showPicker();
 });
-// Al enviar: el botón muestra la ruedita de Pico y no se puede volver a tocar
+// Al enviar, el botón muestra el indicador de carga y se deshabilita
 document.querySelectorAll("form.con-envio").forEach(function (form) {
   form.addEventListener("submit", function () {
     var boton = form.querySelector("button[type=submit], button:not([type])");
@@ -14,7 +14,7 @@ document.querySelectorAll("form.con-envio").forEach(function (form) {
     boton.disabled = true;
   });
 });
-// Si volvés con "atrás", el botón vuelve a la normalidad
+// Al volver con "atrás", se restablece el botón
 window.addEventListener("pageshow", function (evento) {
   if (!evento.persisted) return;
   document.querySelectorAll("form.con-envio button[aria-busy]").forEach(function (boton) {
@@ -63,12 +63,12 @@ filasPildoras.forEach(function (fila) {
     if (!link || link.classList.contains("activa")) return;
     evento.preventDefault();
  
-    // 1) Marcar la nueva y deslizar el indicador
+    // Marca la opción elegida y desliza el indicador
     fila.querySelector(".pildora.activa").classList.remove("activa");
     link.classList.add("activa");
     moverIndicador(fila, true);
  
-    // 2) Las píldoras de la OTRA fila pasan a llevar el dato nuevo
+    // Actualiza los links de las otras filas con el valor elegido
     var param = fila.dataset.param;
     var valor = new URL(link.href).searchParams.get(param);
     filasPildoras.forEach(function (otra) {
@@ -80,11 +80,11 @@ filasPildoras.forEach(function (fila) {
       });
     });
  
-    // 3) La barra de direcciones muestra la elección (sin recargar)
+    // Refleja la elección en la URL sin recargar
     history.replaceState(null, "", link.href);
  
-    // 4) Pedir la página nueva y cambiar solo la zona
-    //    (en la reserva: #zona-horarios; en la agenda: la que diga data-zona)
+    // Pide la página y reemplaza solo la zona indicada en data-zona
+    // (por defecto, #zona-horarios)
     var selector = fila.dataset.zona || "#zona-horarios";
     var zona = document.querySelector(selector);
     var pedido = ++ultimoPedido;
@@ -92,7 +92,7 @@ filasPildoras.forEach(function (fila) {
     try {
       var respuesta = await fetch(link.href);
       var html = await respuesta.text();
-      if (pedido !== ultimoPedido) return;  // ya tocó otra píldora
+      if (pedido !== ultimoPedido) return;  // hubo otra selección más reciente
       var nuevo = new DOMParser().parseFromString(html, "text/html");
       zona.replaceWith(nuevo.querySelector(selector));
     } catch (error) {
@@ -131,7 +131,7 @@ if (ticketPendiente) {
     var respuesta = await fetch(ticketPendiente.dataset.urlEstado);
     var datos = await respuesta.json();
     if (datos.estado !== ticketPendiente.dataset.estado) {
-      // ?ok=1 para que muestre la animación del tilde
+      // ?ok=1 activa la animación de confirmación
       location.replace(location.pathname + (datos.estado === "CANCELADO" ? "" : "?ok=1"));
     }
   }, 15000);
@@ -143,7 +143,7 @@ document.addEventListener("click", function (evento) {
   var cerrar = evento.target.closest("[data-cerrar]");
   if (cerrar) cerrar.closest("dialog").close();
  
-  // click afuera = cerrar (el clic "cae" en el <dialog> mismo)
+  // Un clic en el fondo tiene como target al propio <dialog>
   if (evento.target.tagName === "DIALOG") evento.target.close();
 });
 var aAbrir = document.querySelector("[data-abrir]");
@@ -155,10 +155,10 @@ if (aAbrir) {
 document.addEventListener("click", function (evento) {
   var celda = evento.target.closest("[data-nuevo]");
   if (!celda) return;
-  // Lo buscamos acá adentro: si la zona se reemplazó, es un diálogo nuevo
+  // Se busca en cada clic porque el diálogo cambia al reemplazar la zona
   var dialogoNuevo = document.getElementById("nuevo-turno");
   var formNuevo = dialogoNuevo.querySelector("form");
-  formNuevo.reset();                              // limpia lo del turno anterior
+  formNuevo.reset();
   formNuevo.cancha_id.value = celda.dataset.cancha;
   formNuevo.hora.value = celda.dataset.hora;
   document.getElementById("nuevo-titulo").textContent =
@@ -166,7 +166,7 @@ document.addEventListener("click", function (evento) {
   dialogoNuevo.showModal();
   formNuevo.nombre.focus();
 });
-// Si volvés con "atrás", el navegador muestra una copia vieja: la recargamos
+// Al volver con "atrás", el navegador puede mostrar una copia desactualizada
 window.addEventListener("pageshow", function (evento) {
   if (evento.persisted && document.querySelector(".ticket")) location.reload();
 });

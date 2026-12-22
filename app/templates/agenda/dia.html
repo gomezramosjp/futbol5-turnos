@@ -21,7 +21,7 @@
   <button>Buscar</button>
     </form>
  
-  {# Píldoras de tipo: solo si hay más de uno. data-zona = lo que el JS reemplaza #}
+  {# Filtro por tipo (solo si hay más de uno). data-zona: lo que app.js reemplaza #}
   {% if tipos | length > 1 %}
     <div class="pildoras segmento" data-param="tipo_id" data-zona="#zona-agenda">
       <span class="indicador"></span>
@@ -32,7 +32,7 @@
     </div>
   {% endif %}
  
-  {# Desde acá hasta el final cambia al tocar otro tipo #}
+  {# Zona que app.js reemplaza al cambiar de tipo #}
   <div id="zona-agenda">
    <form method="get">
     {% if tipo %}<input type="hidden" name="tipo_id" value="{{ tipo.id }}">{% endif %}
@@ -57,7 +57,7 @@
     <span class="pagado">Pagado</span>
   </p>
  
-  {# ---------- Vista COMPU: la tabla de siempre ---------- #}
+  {# ---------- Vista de escritorio: tabla ---------- #}
   <div class="overflow-auto agenda-escritorio">
   <table class="agenda">
     <thead>
@@ -82,7 +82,7 @@
   </table>
   </div>
  
-  {# ---------- Vista CELU: pestañas + lista ---------- #}
+  {# ---------- Vista móvil: pestañas y lista ---------- #}
   <div class="agenda-movil">
     <div class="pestanas">
       {% for c in canchas %}

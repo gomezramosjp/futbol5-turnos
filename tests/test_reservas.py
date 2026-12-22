@@ -13,7 +13,7 @@ def test_reservar_crea_un_turno(cliente, tipo, manana):
     assert turnos[0].nombre_cliente == "Juan"
 
 def reservar(app, tipo, fecha, telefono):
-    """Un cliente nuevo (otro navegador) reserva a las 20."""
+    """Reserva a las 20 desde un navegador nuevo."""
     app.test_client().post(
         f"/reservar/nuevo?tipo_id={tipo.id}&fecha={fecha}&hora=20:00",
         data={"nombre": "Juan", "telefono": telefono},

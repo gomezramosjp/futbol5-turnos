@@ -21,7 +21,7 @@ def horas_disponibles(cancha_id, fecha, ahora=None):
         select(HorarioAtencion).where(HorarioAtencion.dia_semana == fecha.weekday())
     )
     if horario is None:
-        return []  # ese día el complejo está cerrado
+        return []  # el complejo está cerrado
 
     ocupadas = set(db.session.scalars(
         select(Turno.hora_inicio).where(
@@ -88,7 +88,7 @@ def generar_fijos(ahora=None):
 
 
 def crear_turno_fijo(fijo, fecha):
-    """Lo pone en la primera cancha libre de su tipo. False si están todas ocupadas."""
+    """Asigna la primera cancha libre de su tipo. False si están todas ocupadas."""
     canchas = db.session.scalars(
         select(Cancha.id)
         .where(Cancha.tipo_id == fijo.tipo_id, Cancha.activa)
@@ -108,5 +108,5 @@ def crear_turno_fijo(fijo, fecha):
             db.session.commit()
             return True
         except IntegrityError:
-            db.session.rollback()   # esa cancha está ocupada: probamos la siguiente
+            db.session.rollback()   # cancha ocupada: se prueba la siguiente
     return False
