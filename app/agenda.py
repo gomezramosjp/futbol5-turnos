@@ -30,10 +30,14 @@ def ver():
     except ValueError:
         fecha = ahora_local().date()
  
-    # Tipos que tienen al menos una cancha activa (igual que en la reserva)
+    # Canchas a mostrar: las activas y las de baja que tengan turnos ese día
+    con_turnos = db.select(Turno.cancha_id).where(
+        Turno.fecha == fecha, Turno.estado != EstadoTurno.CANCELADO)
+    visible = db.or_(Cancha.activa, Cancha.id.in_(con_turnos))
+
     tipos = db.session.scalars(
         db.select(TipoCancha)
-        .where(TipoCancha.id.in_(db.select(Cancha.tipo_id).where(Cancha.activa)))
+        .where(TipoCancha.id.in_(db.select(Cancha.tipo_id).where(visible)))
         .order_by(TipoCancha.nombre)
     ).all()
     # Tipo: el que pidió, si existe; si no, el primero
@@ -43,7 +47,7 @@ def ver():
     canchas = []
     if tipo:
         canchas = db.session.scalars(
-            db.select(Cancha).where(Cancha.activa, Cancha.tipo_id == tipo.id)
+            db.select(Cancha).where(visible, Cancha.tipo_id == tipo.id)
         ).all()
         canchas = sorted(canchas, key=lambda c: orden_natural(c.nombre))
     horario = db.session.scalar(

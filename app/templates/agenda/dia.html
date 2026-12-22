@@ -9,9 +9,11 @@
   </button>
 {% endmacro %}
 {% macro celda_libre(c, h) %}
+  {% if c.activa %}
   <button type="button" class="celda-libre" data-nuevo
           data-cancha="{{ c.id }}" data-cancha-nombre="{{ c.nombre }}"
           data-hora="{{ h.strftime('%H:%M') }}">Libre</button>
+  {% else %}<small>De baja</small>{% endif %}
 {% endmacro %}
   <h1 {% if request.args.abrir %}data-abrir="turno-{{ request.args.abrir }}"{% endif %}>Agenda del {{ fecha.strftime("%d/%m/%Y") }}</h1>
   <form action="{{ url_for('agenda.buscar') }}" role="search" class="buscador">
