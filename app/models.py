@@ -142,6 +142,10 @@ class Turno(db.Model):
             unique=True,
             postgresql_where=text("estado <> 'CANCELADO'"),
         ),
+        Index("ix_turno_fecha", "fecha"),                          # agenda y métricas
+        Index("ix_turno_fijo_fecha", "turno_fijo_id", "fecha"),    # ¿este fijo ya se cargó?
+        Index("ix_turno_pendiente", "creado_en",                   # señas vencidas
+            postgresql_where=text("estado = 'PENDIENTE_SENA'")),
         CheckConstraint("precio > 0", name="ck_turno_precio_positivo"),
         CheckConstraint(
             "monto_sena >= 0 AND monto_sena <= precio",
