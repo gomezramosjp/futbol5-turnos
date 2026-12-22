@@ -2,7 +2,7 @@
 
 Aplicación web para reservar canchas de fútbol 5, fútbol 7 o pádel. El cliente elige día y horario desde el celular y paga la seña con Mercado Pago. El dueño del complejo maneja la agenda, los cobros y las métricas desde un panel.
 
-**[Ver la demo](https://futbol5-turnos.onrender.com)** (está en un servidor gratuito: la primera carga puede tardar cerca de un minuto; los pagos están en modo de prueba)
+**[Ver la demo](https://turnos-deportivos.onrender.com)** (los pagos están en modo de prueba)
 
 | Reserva | Seña con Mercado Pago |
 |---|---|
@@ -33,7 +33,7 @@ Aplicación web para reservar canchas de fútbol 5, fútbol 7 o pádel. El clien
 - **Frontend:** Jinja2, Pico.css, CSS propio y JavaScript sin frameworks
 - **Pagos:** Mercado Pago (API de Orders y webhook)
 - **Tests:** pytest
-- **Deploy:** Render, con Gunicorn
+- **Deploy:** Render, con Gunicorn, y base de datos en Neon
 
 ## Decisiones técnicas
 
@@ -48,8 +48,8 @@ Aplicación web para reservar canchas de fútbol 5, fútbol 7 o pádel. El clien
 Necesitás Python 3.13 o superior y PostgreSQL. Los comandos son para PowerShell.
 
 ```powershell
-git clone https://github.com/gomezramosjp/futbol5-turnos.git
-cd futbol5-turnos
+git clone https://github.com/gomezramosjp/turnos-deportivos.git
+cd turnos-deportivos
 
 python -m venv venv
 venv\Scripts\Activate.ps1
